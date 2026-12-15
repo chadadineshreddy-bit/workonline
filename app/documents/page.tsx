@@ -4,6 +4,8 @@ import {
   FileText,
   FileEdit,
   Presentation,
+  BookOpenCheck,
+  Camera,
   Mail,
   Receipt,
   BookOpen,
@@ -37,6 +39,22 @@ const DOCUMENT_TOOLS = [
     href: "/documents/presentation",
     icon: Presentation,
     badge: "Offline .PPTX",
+  },
+  {
+    title: "All-Document Reader & File Manager",
+    description:
+      "Open and read PDF (even password-protected), Word, Excel, PowerPoint, and TXT files offline with thumbnails, dark mode & favorites.",
+    href: "/documents/reader",
+    icon: BookOpenCheck,
+    badge: "All Formats",
+  },
+  {
+    title: "PDF Camera & ID Card Scanner",
+    description:
+      "Snap documents or Front + Back ID cards, crop edges, apply Magic Document contrast filters, and export clean PDFs.",
+    href: "/documents/scanner",
+    icon: Camera,
+    badge: "Camera + ID",
   },
   {
     title: "Resume Builder",

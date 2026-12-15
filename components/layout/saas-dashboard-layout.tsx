@@ -162,8 +162,9 @@ export function SaasDashboardLayout({ children }: SaasDashboardLayoutProps) {
       items: [
         { label: "Word Editor", href: "/documents/editor", icon: FileEdit, badge: "DOCX" },
         { label: "PowerPoint Studio", href: "/documents/presentation", icon: Presentation, badge: "PPTX" },
+        { label: "Document Reader", href: "/documents/reader", icon: BookOpen, badge: "All" },
+        { label: "Camera Scanner", href: "/documents/scanner", icon: FileText, badge: "ID/PDF" },
         { label: "Resume Builder", href: "/documents/resume-builder", icon: FileText },
-        { label: "Document Hub", href: "/documents", icon: BookOpen },
       ],
     },
     {

@@ -198,6 +198,56 @@ export const ALL_TOOLS: ToolItem[] = [
     maxFileSizeMB: 50,
     features: ["Page thumbnails sidebar", "Smooth zoom in/out (50% to 200%)", "Presentation & print ready"]
   },
+  {
+    id: "all-document-reader",
+    slug: "all-document-reader",
+    title: "All-Document Reader & File Manager",
+    shortDescription: "Open and read PDF (even password-protected), Word, Excel, PowerPoint & TXT offline.",
+    longDescription: "Centralized offline document library with IndexedDB storage, Favorites/Stars, file rename/delete, PDF thumbnail navigation, dark reading mode, continuous scrolling, Excel sheet tabs, and PowerPoint slide viewer.",
+    category: "pdf",
+    categoryLabel: "PDF Tools",
+    iconName: "BookOpen",
+    isPopular: true,
+    isNew: true,
+    status: "available",
+    badge: "All Formats",
+    acceptTypes: ".pdf,.docx,.xlsx,.csv,.pptx,.txt",
+    maxFileSizeMB: 50,
+    features: ["Password-protected PDF unlock", "Word, Excel, PPTX & TXT viewer", "Offline library with Starred files"]
+  },
+  {
+    id: "pdf-scanner",
+    slug: "pdf-scanner",
+    title: "PDF Camera & ID Card Scanner",
+    shortDescription: "Scan documents or Front + Back ID cards using your camera, crop edges, enhance contrast & export PDF.",
+    longDescription: "Capture multi-page paperwork, receipts, homework, or Front & Back ID cards (Driver's License, Passport, PAN, Aadhaar, SSN) with manual edge crop, Magic Document & B&W filters, brightness/contrast adjustment, and clean A4 PDF output.",
+    category: "pdf",
+    categoryLabel: "PDF Tools",
+    iconName: "Camera",
+    isPopular: true,
+    isNew: true,
+    status: "available",
+    badge: "ID + Cam Scan",
+    acceptTypes: "image/*",
+    maxFileSizeMB: 30,
+    features: ["Live camera & gallery scan", "Front + Back ID Card A4 mode", "Crop & Magic B&W contrast filters"]
+  },
+  {
+    id: "add-page-numbers",
+    slug: "add-page-numbers",
+    title: "Add Page Numbers & Watermark PDF",
+    shortDescription: "Stamp custom Page X of N numbering and diagonal text watermarks onto any PDF offline.",
+    longDescription: "Choose page number style, font size, position (bottom center, bottom right, top right), skip cover page toggle, and optional semi-transparent diagonal watermark across all pages.",
+    category: "pdf",
+    categoryLabel: "PDF Tools",
+    iconName: "FileCheck",
+    isNew: true,
+    status: "available",
+    badge: "Offline PDF",
+    acceptTypes: ".pdf",
+    maxFileSizeMB: 50,
+    features: ["Bottom/Top corner placement", "Skip Cover Page toggle", "Diagonal text watermark"]
+  },
 
   // --- STUDENT ZONE ---
   {

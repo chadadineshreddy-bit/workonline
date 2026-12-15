@@ -36,6 +36,8 @@ import {
   FileCheck,
   Eye,
   File,
+  Camera,
+  Presentation,
   LucideIcon
 } from "lucide-react";
 
@@ -80,6 +82,8 @@ const iconMap: Record<string, LucideIcon> = {
   ArrowUpDown,
   FileCheck,
   Eye,
+  Camera,
+  Presentation,
 };
 
 export function ToolIcon({ name, className = "w-6 h-6" }: ToolIconProps) {

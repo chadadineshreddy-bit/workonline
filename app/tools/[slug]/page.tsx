@@ -74,6 +74,9 @@ import { PdfPreviewTool } from "@/features/pdf/pdf-preview-tool";
 import { PdfToWordTool } from "@/features/pdf/pdf-to-word-tool";
 import { WordToPdfTool } from "@/features/pdf/word-to-pdf-tool";
 import { PdfEditorTool } from "@/features/pdf/pdf-editor-tool";
+import { AllDocumentReaderTool } from "@/features/pdf/all-document-reader-tool";
+import { PdfScannerTool } from "@/features/pdf/pdf-scanner-tool";
+import { AddPageNumbersTool } from "@/features/pdf/add-page-numbers-tool";
 
 interface ToolPageProps {
   params: {
@@ -207,6 +210,13 @@ export default function ToolPage({ params }: ToolPageProps) {
         return <WordToPdfTool />;
       case "pdf-editor":
         return <PdfEditorTool />;
+      case "all-document-reader":
+        return <AllDocumentReaderTool />;
+      case "pdf-scanner":
+        return <PdfScannerTool />;
+      case "add-page-numbers":
+      case "watermark-pdf":
+        return <AddPageNumbersTool />;
       case "image-converter":
         return <ImageConverterTool />;
       case "image-compressor":

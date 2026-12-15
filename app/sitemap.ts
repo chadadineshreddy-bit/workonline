@@ -67,6 +67,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const docRoutes = [
     "/documents/editor",
     "/documents/presentation",
+    "/documents/reader",
+    "/documents/scanner",
     "/documents/resume-builder",
     "/documents/cover-letter",
     "/documents/invoice-generator",

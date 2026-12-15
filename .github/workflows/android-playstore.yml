@@ -5,17 +5,23 @@ on:
     branches:
       - main
     paths:
+      - "app/**"
+      - "components/**"
+      - "features/**"
+      - "lib/**"
+      - "public/**"
       - "android/**"
+      - "scripts/**"
       - "capacitor.config.ts"
-      - "capacitor-www/**"
+      - "next.config.mjs"
       - "package.json"
       - ".github/workflows/android-playstore.yml"
   workflow_dispatch:
     inputs:
       server_url:
-        description: "Live HTTPS URL of your deployed WorkOnline website (e.g. https://your-app.vercel.app)"
-        required: true
-        default: "https://workonline.app"
+        description: "Optional live HTTPS URL (leave blank to bundle the full offline standalone app inside the APK/AAB)"
+        required: false
+        default: ""
 
 jobs:
   build-android:
@@ -52,9 +58,12 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
+      - name: Build Standalone App Bundle (out/)
+        run: node scripts/build-capacitor.mjs
+
       - name: Sync Capacitor Android Project
         env:
-          CAPACITOR_SERVER_URL: ${{ github.event.inputs.server_url || vars.CAPACITOR_SERVER_URL || 'https://workonline.app' }}
+          CAPACITOR_SERVER_URL: ${{ github.event.inputs.server_url || '' }}
         run: npx cap sync android
 
       - name: Grant Gradle Execute Permission

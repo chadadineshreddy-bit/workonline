@@ -1,18 +1,25 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
-const serverUrl = process.env.CAPACITOR_SERVER_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://workonline.app";
+const serverUrl = process.env.CAPACITOR_SERVER_URL?.trim();
 
 const config: CapacitorConfig = {
   appId: "app.workonline.studio",
   appName: "WorkOnline",
-  webDir: "capacitor-www",
+  webDir: "out",
   backgroundColor: "#070405",
-  server: {
-    url: serverUrl,
-    cleartext: serverUrl.startsWith("http://"),
-    androidScheme: "https",
-    errorPath: "index.html",
-  },
+  ...(serverUrl
+    ? {
+        server: {
+          url: serverUrl,
+          cleartext: serverUrl.startsWith("http://"),
+          androidScheme: "https",
+        },
+      }
+    : {
+        server: {
+          androidScheme: "https",
+        },
+      }),
   android: {
     allowMixedContent: false,
     captureInput: true,

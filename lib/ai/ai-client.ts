@@ -1,7 +1,10 @@
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import { getPdfjs } from "@/lib/pdf/pdfjs-init";
 import { extractDocxText } from "@/lib/docx/document-converters";
 import { AiRequestPayload, AiResponsePayload, AiStatusResponse, DocumentChunk } from "./types";
 import { splitPagesIntoChunks } from "./pdf-rag-pipeline";
+
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
 
 const LOCAL_STORAGE_KEY = "workonline_gemini_api_key";
 export const WORKONLINE_KEY_EVENT = "workonline_api_key_updated";
@@ -38,39 +41,76 @@ export function setClientGeminiKey(key: string): void {
  * Checks server-side AI configuration status or verifies client key.
  */
 export async function checkAiStatus(testProbe: boolean = false): Promise<AiStatusResponse> {
+  const clientKey = getClientGeminiKey();
   try {
-    const clientKey = getClientGeminiKey();
     const headers: Record<string, string> = {};
     if (clientKey) {
       headers["x-gemini-api-key"] = clientKey;
     }
-    const url = testProbe ? "/api/ai/status?test=true" : "/api/ai/status";
+    const url = `${API_BASE_URL}${testProbe ? "/api/ai/status?test=true" : "/api/ai/status"}`;
     const res = await fetch(url, {
       headers,
       cache: "no-store",
     });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      return {
-        configured: false,
-        provider: "Google Gemini",
-        model: "gemini-3.5-flash",
-        instructions: data.instructions || "Server responded with status " + res.status,
-      };
+    if (res.ok) {
+      return await res.json();
     }
-    return await res.json();
+  } catch {
+    // Fall back to direct client-key status when running standalone inside mobile app
+  }
+
+  if (clientKey) {
+    return {
+      configured: true,
+      provider: "Google Gemini (Mobile Direct)",
+      model: "gemini-2.5-flash",
+      instructions: "Connected using your saved Gemini API key.",
+    };
+  }
+
+  return {
+    configured: false,
+    provider: "Google Gemini",
+    model: "gemini-2.5-flash",
+    instructions: "Add your free Google Gemini API key in AI Settings to run AI tools directly inside the mobile app.",
+  };
+}
+
+async function runDirectMobileGemini(prompt: string, systemInstruction?: string): Promise<AiResponsePayload> {
+  const clientKey = getClientGeminiKey();
+  if (!clientKey) {
+    return {
+      success: false,
+      error: "AI requires either a backend server or your free Google Gemini API key saved in AI Settings.",
+      code: "MISSING_KEY",
+    };
+  }
+
+  try {
+    const genAI = new GoogleGenerativeAI(clientKey);
+    const model = genAI.getGenerativeModel({
+      model: "gemini-2.5-flash",
+      ...(systemInstruction ? { systemInstruction } : {}),
+    });
+    const result = await model.generateContent(prompt);
+    const text = result.response.text();
+    return {
+      success: true,
+      result: text,
+      provider: "google-gemini-mobile",
+      model: "gemini-2.5-flash",
+    };
   } catch (err: any) {
     return {
-      configured: false,
-      provider: "Google Gemini",
-      model: "gemini-3.5-flash",
-      instructions: "Could not reach AI status endpoint: " + err.message,
+      success: false,
+      error: "Mobile Gemini request failed: " + (err?.message || "Unknown error"),
+      code: "PROVIDER_ERROR",
     };
   }
 }
 
 /**
- * Executes a task through the secure backend AI API.
+ * Executes a task through the secure backend AI API, with mobile direct fallback when standalone.
  */
 export async function executeAiTask(payload: AiRequestPayload): Promise<AiResponsePayload> {
   try {
@@ -80,21 +120,22 @@ export async function executeAiTask(payload: AiRequestPayload): Promise<AiRespon
       headers["x-gemini-api-key"] = clientKey;
     }
 
-    const res = await fetch("/api/ai/execute", {
+    const res = await fetch(`${API_BASE_URL}/api/ai/execute`, {
       method: "POST",
       headers,
       body: JSON.stringify(payload),
     });
 
-    const data: AiResponsePayload = await res.json();
-    return data;
-  } catch (err: any) {
-    return {
-      success: false,
-      error: "Network request to AI service failed: " + err.message,
-      code: "PROVIDER_ERROR",
-    };
+    if (res.ok || res.status === 400 || res.status === 500) {
+      const data: AiResponsePayload = await res.json();
+      return data;
+    }
+  } catch {
+    // Offline / standalone app without backend route
   }
+
+  const contextBlock = payload.context ? `\n\n--- CONTENT ---\n${payload.context}` : "";
+  return runDirectMobileGemini(`${payload.prompt}${contextBlock}`, payload.systemInstruction);
 }
 
 /**
@@ -112,21 +153,28 @@ export async function chatWithPdf(
       headers["x-gemini-api-key"] = clientKey;
     }
 
-    const res = await fetch("/api/ai/pdf-chat", {
+    const res = await fetch(`${API_BASE_URL}/api/ai/pdf-chat`, {
       method: "POST",
       headers,
       body: JSON.stringify({ question, chunks, history }),
     });
 
-    const data: AiResponsePayload = await res.json();
-    return data;
-  } catch (err: any) {
-    return {
-      success: false,
-      error: "Failed to communicate with Document QA service: " + err.message,
-      code: "PROVIDER_ERROR",
-    };
+    if (res.ok || res.status === 400 || res.status === 500) {
+      const data: AiResponsePayload = await res.json();
+      return data;
+    }
+  } catch {
+    // Offline / standalone app without backend route
   }
+
+  const context = chunks
+    .slice(0, 12)
+    .map((c) => `[Page ${c.pageNumber}] ${c.text}`)
+    .join("\n\n");
+  return runDirectMobileGemini(
+    `PDF Context:\n${context}\n\nQuestion: ${question}`,
+    "Answer clearly using the provided PDF page excerpts and cite page numbers."
+  );
 }
 
 /**

@@ -270,8 +270,8 @@ interface WordEditorState {
   setDocPasswordHash: (hash: string | null) => void;
 
   // Side Panes & Modals
-  activeSidePane: "none" | "navigation" | "ai" | "comments" | "thesaurus" | "styles" | "clipboard" | "accessibility" | "reveal-formatting" | "layers" | "recovery" | "addins" | "selection";
-  setActiveSidePane: (pane: "none" | "navigation" | "ai" | "comments" | "thesaurus" | "styles" | "clipboard" | "accessibility" | "reveal-formatting" | "layers" | "recovery" | "addins" | "selection") => void;
+  activeSidePane: "none" | "navigation" | "comments" | "thesaurus" | "styles" | "clipboard" | "accessibility" | "reveal-formatting" | "layers" | "recovery" | "addins" | "selection";
+  setActiveSidePane: (pane: "none" | "navigation" | "comments" | "thesaurus" | "styles" | "clipboard" | "accessibility" | "reveal-formatting" | "layers" | "recovery" | "addins" | "selection") => void;
   showBackstage: boolean;
   setShowBackstage: (show: boolean) => void;
   backstageSection: "home" | "new" | "open" | "info" | "save" | "save-as" | "save-as-pdf" | "history" | "print" | "share" | "share-pdf" | "export" | "close" | "account" | "options" | "versions";

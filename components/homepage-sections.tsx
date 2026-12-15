@@ -4,7 +4,7 @@ import {
   FileText,
   GraduationCap,
   Briefcase,
-  Sparkles,
+  Presentation,
   ArrowRight,
   TrendingUp,
   ShieldCheck,
@@ -17,7 +17,6 @@ import {
   PDF_TOOLS,
   STUDENT_TOOLS,
   WORK_TOOLS,
-  AI_TOOLS,
 } from "@/lib/tools-data";
 
 export function PopularToolsSection() {
@@ -204,36 +203,63 @@ export function WorkSection() {
   );
 }
 
-export function AiSection() {
+export function PresentationSection() {
   return (
-    <section id="ai" className="py-12 sm:py-16 border-b border-white/10 relative">
+    <section id="presentation" className="py-12 sm:py-16 border-b border-white/10 relative">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold liquid-glass-pill text-[#FB7185] border border-red-500/20 mb-2.5 shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-[#DC2626]" />
-            <span>Next-Gen Intelligence</span>
+            <Presentation className="w-3.5 h-3.5 text-[#DC2626]" />
+            <span>100% Offline Slide Studio</span>
           </div>
           <h2 className="text-2xl sm:text-4xl font-extrabold font-heading text-white tracking-tight">
-            AI Workspace
+            PowerPoint Presentation Studio
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-[#E2D4D6] max-w-xl">
-            Advanced Google Gemini generative assistance for research, synthesis, and career advancement.
+            Build 16:9 slide decks with layouts, curated obsidian and executive themes, speaker notes, fullscreen slideshow, and real .pptx export.
           </p>
         </div>
 
         <Link
-          href="/ai-workspace"
+          href="/documents/presentation"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#DC2626] hover:text-[#FB7185] group px-4 py-2 rounded-full liquid-glass-pill transition-all hover:border-[#DC2626]/40 shadow-xs"
         >
-          <span>Open AI Workspace</span>
+          <span>Launch PowerPoint Studio</span>
           <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {AI_TOOLS.map((tool) => (
-          <ToolCard key={tool.id} tool={tool} />
-        ))}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Link
+          href="/documents/presentation"
+          className="p-5 rounded-2xl liquid-glass-card border border-white/10 hover:border-[#DC2626]/40 transition-all group"
+        >
+          <div className="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 text-[#FB7185] flex items-center justify-center mb-3">
+            <Presentation className="w-5 h-5" />
+          </div>
+          <h3 className="text-sm font-bold text-white group-hover:text-[#FB7185] transition-colors">Widescreen Slide Editor</h3>
+          <p className="mt-1 text-xs text-[#9E8E93]">Title, Two-Column, Image Caption, and Blank slide layouts with instant mobile filmstrip navigation.</p>
+        </Link>
+        <Link
+          href="/documents/presentation"
+          className="p-5 rounded-2xl liquid-glass-card border border-white/10 hover:border-[#DC2626]/40 transition-all group"
+        >
+          <div className="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 text-[#FB7185] flex items-center justify-center mb-3">
+            <Sliders className="w-5 h-5" />
+          </div>
+          <h3 className="text-sm font-bold text-white group-hover:text-[#FB7185] transition-colors">Native .PPTX &amp; Slideshow</h3>
+          <p className="mt-1 text-xs text-[#9E8E93]">Present fullscreen offline on any phone or tablet, or export an editable PowerPoint .pptx file.</p>
+        </Link>
+        <Link
+          href="/documents/editor"
+          className="p-5 rounded-2xl liquid-glass-card border border-white/10 hover:border-[#DC2626]/40 transition-all group"
+        >
+          <div className="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 text-[#FB7185] flex items-center justify-center mb-3">
+            <FileText className="w-5 h-5" />
+          </div>
+          <h3 className="text-sm font-bold text-white group-hover:text-[#FB7185] transition-colors">Mobile-First Word Editor</h3>
+          <p className="mt-1 text-xs text-[#9E8E93]">Clean touch-friendly Word processor with collapsible ribbon tools, .docx import/export, and PDF print.</p>
+        </Link>
       </div>
     </section>
   );
@@ -303,7 +329,7 @@ export function AboutCreatorSection() {
 
           <div className="space-y-3 flex-1">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold liquid-glass-pill text-[#FB7185] border border-red-500/20">
-              <Sparkles className="w-3.5 h-3.5 text-[#DC2626]" />
+              <Zap className="w-3.5 h-3.5 text-[#DC2626]" />
               <span>About WorkOnline • Creator &amp; Lead Architect</span>
             </div>
 
@@ -312,7 +338,7 @@ export function AboutCreatorSection() {
             </h3>
 
             <p className="text-xs sm:text-sm text-[#E2D4D6] leading-relaxed max-w-3xl">
-              WorkOnline was designed, engineered, and brought to life by <strong>Dinesh Reddy Chada</strong> to provide students, professionals, and developers with a unified, privacy-first alternative to ad-filled, paywalled tool websites. With 117+ high-speed client-side tools, native Microsoft Word desktop document processing, and serverless Google Gemini AI, your files stay private while your productivity scales effortlessly.
+              WorkOnline was designed, engineered, and brought to life by <strong>Dinesh Reddy Chada</strong> to provide students, professionals, and developers with a unified, privacy-first alternative to ad-filled, paywalled tool websites. With offline PDF tools, mobile-first Word editing, and PowerPoint slide creation, your files stay private on your device.
             </p>
 
             <div className="pt-2 flex flex-wrap items-center gap-4 justify-center md:justify-start">

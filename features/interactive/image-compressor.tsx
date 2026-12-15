@@ -12,11 +12,13 @@ import {
   FileCheck
 } from "lucide-react";
 import { formatBytes } from "@/lib/utils";
+import { triggerBlobDownload } from "@/lib/pdf/pdf-utils";
 
 export function ImageCompressor() {
   const [file, setFile] = useState<File | null>(null);
   const [originalUrl, setOriginalUrl] = useState<string | null>(null);
   const [compressedUrl, setCompressedUrl] = useState<string | null>(null);
+  const [compressedBlob, setCompressedBlob] = useState<Blob | null>(null);
   const [quality, setQuality] = useState<number>(75);
   const [isCompressing, setIsCompressing] = useState<boolean>(false);
   const [originalSize, setOriginalSize] = useState<number>(0);
@@ -67,6 +69,7 @@ export function ImageCompressor() {
               URL.revokeObjectURL(compressedUrl);
             }
             const newUrl = URL.createObjectURL(blob);
+            setCompressedBlob(blob);
             setCompressedUrl(newUrl);
             setCompressedSize(blob.size);
           }
@@ -225,15 +228,20 @@ export function ImageCompressor() {
                 </div>
               </div>
 
-              {compressedUrl && (
-                <a
-                  href={compressedUrl}
-                  download={`compressed-${file.name.replace(/\.[^/.]+$/, "")}.jpg`}
+              {compressedBlob && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    triggerBlobDownload(
+                      compressedBlob,
+                      `compressed-${file.name.replace(/\.[^/.]+$/, "")}.jpg`
+                    )
+                  }
                   className="mt-4 w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm transition-colors"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download Image</span>
-                </a>
+                </button>
               )}
             </div>
           </div>

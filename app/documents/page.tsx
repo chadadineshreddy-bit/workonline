@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   FileText,
   FileEdit,
+  Presentation,
   Mail,
   Receipt,
   BookOpen,
@@ -17,7 +18,7 @@ import { DocumentConvertersSuite } from "@/components/editor/document-converters
 export const metadata: Metadata = {
   title: "Document Studio — WorkOnline",
   description:
-    "Create, edit, and convert documents with WorkOnline Document Studio. Features an online Word editor, resume builder, cover letter generator, professional letters, invoices, and notes.",
+    "Create, edit, and convert documents with WorkOnline Document Studio. Features an online Word editor, PowerPoint presentation studio, resume builder, cover letter generator, letters, invoices, and notes.",
 };
 
 const DOCUMENT_TOOLS = [
@@ -28,6 +29,14 @@ const DOCUMENT_TOOLS = [
     href: "/documents/editor",
     icon: FileEdit,
     badge: "Core Editor",
+  },
+  {
+    title: "PowerPoint Presentation Studio",
+    description:
+      "Build widescreen 16:9 slide decks with themes, layouts, images, speaker notes, fullscreen slideshow, and real .pptx export.",
+    href: "/documents/presentation",
+    icon: Presentation,
+    badge: "Offline .PPTX",
   },
   {
     title: "Resume Builder",

@@ -17,6 +17,7 @@ import { FloatingRedElements } from "@/components/ui/floating-red-elements";
 
 // Document Studio Suites
 import { WordEditor } from "@/components/editor/word-editor";
+import { PresentationStudio } from "@/components/editor/presentation-studio";
 import { ResumeBuilderSuite } from "@/components/editor/resume-builder-suite";
 import { CoverLetterSuite } from "@/components/editor/cover-letter-suite";
 import { LetterGeneratorSuite } from "@/components/editor/letter-generator-suite";
@@ -47,31 +48,19 @@ import { BusinessLettersSuite } from "@/components/work/business-letters-suite";
 import { QrGeneratorSuite } from "@/components/work/qr-generator-suite";
 import { SignatureSuite } from "@/components/work/signature-suite";
 
-// AI Workspace Suites
-import { PdfAssistantSuite } from "@/components/ai/pdf-assistant-suite";
-import { SummarizerSuite } from "@/components/ai/summarizer-suite";
-import { NotesGeneratorSuite } from "@/components/ai/notes-generator-suite";
-import { QuizGeneratorSuite as AiQuizGeneratorSuite } from "@/components/ai/quiz-generator-suite";
-import { FlashcardGeneratorSuite } from "@/components/ai/flashcard-generator-suite";
-import { ResumeAssistantSuite } from "@/components/ai/resume-assistant-suite";
-import { EmailAssistantSuite } from "@/components/ai/email-assistant-suite";
-import { TextRewriterSuite } from "@/components/ai/text-rewriter-suite";
-import { GrammarCheckerSuite } from "@/components/ai/grammar-checker-suite";
-import { ExplainAnythingSuite } from "@/components/ai/explain-anything-suite";
-
 // Interactive tool modules
 import { CgpaCalculator } from "@/features/interactive/cgpa-calculator";
 import { AttendanceCalculator } from "@/features/interactive/attendance-calculator";
 import { ImageCompressor } from "@/features/interactive/image-compressor";
+import { ImageConverterTool } from "@/features/interactive/image-converter-tool";
 import { ResumeBuilder } from "@/features/interactive/resume-builder";
 import { InvoiceGenerator } from "@/features/interactive/invoice-generator";
 import { EmailWriter } from "@/features/interactive/email-writer";
 import { StudyPlanner } from "@/features/interactive/study-planner";
 import { FlashcardCreator } from "@/features/interactive/flashcard-creator";
-import { AiToolView } from "@/features/interactive/ai-tool-view";
 import { GenericFileTool } from "@/features/interactive/generic-file-tool";
 
-// Functional PDF Tools
+// Functional PDF & Document Conversion Tools
 import { MergePdfTool } from "@/features/pdf/merge-pdf-tool";
 import { SplitPdfTool } from "@/features/pdf/split-pdf-tool";
 import { CompressPdfTool } from "@/features/pdf/compress-pdf-tool";
@@ -82,6 +71,9 @@ import { DeletePagesTool } from "@/features/pdf/delete-pages-tool";
 import { ReorderPagesTool } from "@/features/pdf/reorder-pages-tool";
 import { ExtractPagesTool } from "@/features/pdf/extract-pages-tool";
 import { PdfPreviewTool } from "@/features/pdf/pdf-preview-tool";
+import { PdfToWordTool } from "@/features/pdf/pdf-to-word-tool";
+import { WordToPdfTool } from "@/features/pdf/word-to-pdf-tool";
+import { PdfEditorTool } from "@/features/pdf/pdf-editor-tool";
 
 interface ToolPageProps {
   params: {
@@ -205,46 +197,22 @@ export default function ToolPage({ params }: ToolPageProps) {
         return <QrGeneratorSuite />;
       case "signature":
         return <SignatureSuite />;
+      case "presentation-maker":
+        return <PresentationStudio />;
 
-      // AI Workspace Suites
-      case "ai-pdf-assistant":
-      case "pdf-assistant":
-        return <PdfAssistantSuite />;
-      case "ai-notes-summarizer":
-      case "summarizer":
-        return <SummarizerSuite />;
-      case "ai-notes-generator":
-      case "notes-generator":
-        return <NotesGeneratorSuite />;
-      case "ai-quiz-generator":
-        return <AiQuizGeneratorSuite />;
-      case "ai-flashcard-generator":
-      case "flashcard-generator":
-        return <FlashcardGeneratorSuite />;
-      case "ai-resume-assistant":
-      case "resume-assistant":
-        return <ResumeAssistantSuite />;
-      case "ai-email-writer":
-      case "email-assistant":
-        return <EmailAssistantSuite />;
-      case "ai-text-rewriter":
-      case "text-rewriter":
-        return <TextRewriterSuite />;
-      case "ai-grammar-checker":
-      case "grammar-checker":
-        return <GrammarCheckerSuite />;
-      case "ai-explain-anything":
-      case "explain-anything":
-        return <ExplainAnythingSuite />;
-
-      // Additional Tools
+      // Functional Document, PDF & Image Conversion Tools
+      case "pdf-to-word":
+        return <PdfToWordTool />;
+      case "word-to-pdf":
+        return <WordToPdfTool />;
+      case "pdf-editor":
+        return <PdfEditorTool />;
+      case "image-converter":
+        return <ImageConverterTool />;
       case "image-compressor":
         return <ImageCompressor />;
 
       default:
-        if (tool.category === "ai" || tool.status === "coming-soon") {
-          return <AiToolView tool={tool} />;
-        }
         return <GenericFileTool tool={tool} />;
     }
   };

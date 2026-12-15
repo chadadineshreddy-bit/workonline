@@ -4,7 +4,7 @@ import {
   PdfSection,
   StudentSection,
   WorkSection,
-  AiSection,
+  PresentationSection,
   ValuePropsSection,
   AboutCreatorSection,
 } from "@/components/homepage-sections";
@@ -17,7 +17,7 @@ export default function HomePage() {
       <PdfSection />
       <StudentSection />
       <WorkSection />
-      <AiSection />
+      <PresentationSection />
       <ValuePropsSection />
       <AboutCreatorSection />
     </div>

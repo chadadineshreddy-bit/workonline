@@ -252,15 +252,15 @@ export function WorkspaceDashboard() {
           </Link>
 
           <Link
-            href="/ai-workspace"
+            href="/documents/presentation"
             className="p-4 rounded-2xl liquid-glass-card group flex flex-col justify-between"
           >
             <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#DC2626] to-[#B91C1C] text-white flex items-center justify-center border border-white/20 shadow-[0_0_12px_rgba(220,38,38,0.35)] group-hover:scale-105 transition-transform">
               <Sparkles className="w-4 h-4" />
             </div>
             <div className="mt-4">
-              <h3 className="font-bold text-xs text-slate-900 dark:text-white group-hover:text-[#DC2626] dark:group-hover:text-[#FB7185] transition-colors">AI Workspace</h3>
-              <p className="text-[10px] text-slate-500 dark:text-[#9E8E93] mt-0.5 line-clamp-1">Chat with PDF & notes</p>
+              <h3 className="font-bold text-xs text-slate-900 dark:text-white group-hover:text-[#DC2626] dark:group-hover:text-[#FB7185] transition-colors">PowerPoint Studio</h3>
+              <p className="text-[10px] text-slate-500 dark:text-[#9E8E93] mt-0.5 line-clamp-1">Create slides &amp; export .pptx</p>
             </div>
           </Link>
         </div>

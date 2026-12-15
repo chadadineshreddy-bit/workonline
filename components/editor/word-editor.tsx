@@ -114,7 +114,6 @@ import { exportHtmlToDocxBlob } from "@/lib/docx/docx-export";
 import { importDocxFile } from "@/lib/docx/docx-import";
 import { convertPdfToWordHtml } from "@/lib/pdf/pdf-to-word";
 import { triggerBlobDownload } from "@/lib/pdf/pdf-utils";
-import { executeAiTask } from "@/lib/ai/ai-client";
 import { useWordStore, RibbonTab, WordTheme, WordViewMode } from "./word-state";
 import { AdvancedFindReplaceModal, FindOptions } from "./advanced-find-replace-modal";
 import { BuildingBlocksModal } from "./building-blocks-modal";
@@ -138,6 +137,7 @@ export function WordEditor() {
   const { openInstallModal } = useMobileApp();
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [mobilePageReflow, setMobilePageReflow] = useState(true);
+  const [showMobileRibbon, setShowMobileRibbon] = useState(false);
 
   // Local Editor State
   const [outlineItems, setOutlineItems] = useState<{ id: string; text: string; level: number }[]>([]);
@@ -197,16 +197,6 @@ export function WordEditor() {
 
   // Read Aloud
   const [isSpeaking, setIsSpeaking] = useState(false);
-
-  // AI Assistant state
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiPrompt, setAiPrompt] = useState("");
-  const [aiChatHistory, setAiChatHistory] = useState<{ role: "user" | "assistant"; text: string }[]>([
-    {
-      role: "assistant",
-      text: "Hello! I am your Microsoft Word AI Copilot. Select any passage or ask me to write, summarize, refine tone, or convert your text into tables.",
-    },
-  ]);
 
   // Comments state
   const [newCommentInput, setNewCommentInput] = useState("");
@@ -1501,77 +1491,6 @@ export function WordEditor() {
   };
 
   // =========================================================================
-  // 9. AI WRITING COPILOT
-  // =========================================================================
-  const handleAiAction = async (
-    actionType: "rewrite" | "grammar" | "summarize" | "expand" | "custom",
-    customPrompt?: string
-  ) => {
-    if (!editorRef.current) return;
-    const selection = window.getSelection();
-    const selectedText = selection?.toString().trim();
-    const textToProcess = selectedText || editorRef.current.innerText.slice(0, 4000);
-
-    if (!textToProcess) {
-      alert("Please enter or select document text for the AI Copilot.");
-      return;
-    }
-
-    try {
-      setAiLoading(true);
-      let prompt = "";
-      let taskType: "rewrite_text" | "check_grammar" | "summarize" = "rewrite_text";
-
-      if (actionType === "rewrite") {
-        taskType = "rewrite_text";
-        prompt = `Rewrite the following text with polished, executive clarity and flawless phrasing:\n\n${textToProcess}`;
-      } else if (actionType === "grammar") {
-        taskType = "check_grammar";
-        prompt = `Proofread the following text. Correct all spelling, grammar, and punctuation mistakes without commentary:\n\n${textToProcess}`;
-      } else if (actionType === "summarize") {
-        taskType = "summarize";
-        prompt = `Generate a concise 3-bullet executive summary of the following document content:\n\n${textToProcess}`;
-      } else if (actionType === "expand") {
-        taskType = "rewrite_text";
-        prompt = `Expand upon the following points with thorough professional depth and clarity:\n\n${textToProcess}`;
-      } else if (actionType === "custom" && customPrompt) {
-        taskType = "rewrite_text";
-        prompt = `${customPrompt}\n\nDocument Context:\n${textToProcess}`;
-      }
-
-      const res = await executeAiTask({
-        task: taskType,
-        prompt: prompt,
-      });
-
-      if (!res.success || !res.result) {
-        alert(res.error || "AI Copilot request failed. Please verify your connection.");
-        return;
-      }
-
-      setAiChatHistory((prev) => [
-        ...prev,
-        { role: "user", text: customPrompt || `Executed ${actionType} action.` },
-        { role: "assistant", text: res.result! },
-      ]);
-
-      if (actionType === "summarize") {
-        const summaryHtml = `<div style="background-color: #EFF6FF; border-left: 4px solid #0F6CBD; padding: 12px 18px; margin: 16px 0; border-radius: 4px;"><h4 style="color: #1E3A8A; font-weight: bold; margin: 0 0 6px 0;">DocuFlow AI Executive Summary:</h4><p style="margin: 0; line-height: 1.45; color: #1E293B;">${res.result.replace(/\n/g, "<br/>")}</p></div>`;
-        format("insertHTML", summaryHtml);
-      } else if (selectedText) {
-        format("insertText", res.result);
-      }
-
-      setStatusMessage("AI Copilot output generated.");
-      store.setActiveSidePane("ai");
-    } catch (err: any) {
-      alert("AI Assistant error: " + (err.message || "Failed to process task."));
-    } finally {
-      setAiLoading(false);
-    }
-  };
-
-  // =========================================================================
   // 10. UNIVERSAL IMPORT & EXPORT
   // =========================================================================
   const handleUniversalImport = async (file: File) => {
@@ -2009,7 +1928,6 @@ export function WordEditor() {
     { id: "cmd-find-replace-adv", name: "Advanced Find & Replace (Wildcards)", category: "12. Developer & Automation", shortcut: "Ctrl+H", keywords: ["find", "replace", "wildcards", "regex", "search"], action: () => setShowAdvancedFindReplace(true) },
     { id: "cmd-autocorrect-opts", name: "AutoCorrect & AutoFormat Settings", category: "12. Developer & Automation", keywords: ["autocorrect", "autoformat", "math autocorrect", "smart quotes"], action: () => setShowAutoCorrectModal(true) },
     { id: "cmd-shortcuts-cust", name: "Customize Keyboard Shortcuts", category: "12. Developer & Automation", keywords: ["shortcuts", "keys", "hotkeys"], action: () => setShowCustomShortcutsModal(true) },
-    { id: "cmd-ai-copilot", name: "Microsoft Word AI Copilot", category: "12. Developer & Automation", keywords: ["copilot", "ai", "assistant", "generate", "summarize", "rewrite"], action: () => store.setActiveSidePane("ai") },
     // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [store]);
 
@@ -2148,23 +2066,23 @@ export function WordEditor() {
             e.preventDefault();
           }
         }}
-        className={`${getHeaderBg()} flex items-center justify-between px-3 h-10 select-none text-xs shrink-0 z-30 print:hidden shadow-sm`}
+        className={`${getHeaderBg()} flex items-center justify-between gap-1.5 px-2 sm:px-3 h-11 md:h-10 select-none text-xs shrink-0 z-30 print:hidden shadow-sm`}
       >
         {/* Left: Quick Access Toolbar & Main Page Navigation */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {/* Main Page Direct Navigation Button */}
           <Link
             href="/"
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold text-xs shadow-sm shadow-rose-950/40 transition-all hover:scale-[1.02] mr-1"
+            className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg sm:rounded bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold text-xs shadow-sm shadow-rose-950/40 transition-all"
             title="Return to WorkOnline Main Page"
           >
             <Home className="w-3.5 h-3.5" />
-            <span className="tracking-tight hidden xs:inline">Main Page</span>
+            <span className="tracking-tight hidden sm:inline">Main Page</span>
           </Link>
 
           <Link
-            href="/"
-            className="flex items-center gap-1.5 px-2 py-1 hover:bg-white/10 rounded transition-colors group mr-0.5"
+            href="/documents"
+            className="hidden md:flex items-center gap-1.5 px-2 py-1 hover:bg-white/10 rounded transition-colors group mr-0.5"
             title="WorkOnline Document Studio"
           >
             <div className="w-5 h-5 rounded bg-gradient-to-tr from-red-600 to-rose-600 text-white flex items-center justify-center font-bold text-[10px] shadow-sm">
@@ -2175,28 +2093,19 @@ export function WordEditor() {
             </span>
           </Link>
 
-          <span className="w-px h-4 bg-white/20 mx-1" />
-
-          {/* Quick Access Toolbar: Home Icon */}
-          <Link
-            href="/"
-            className="p-1 hover:bg-white/10 rounded text-rose-300 hover:text-white transition-colors"
-            title="Return to Main Page"
-          >
-            <Home className="w-4 h-4" />
-          </Link>
+          <span className="hidden md:inline-block w-px h-4 bg-white/20 mx-1" />
 
           {/* AutoSave Switch */}
-          <div className="flex items-center gap-1.5 text-[11px] bg-black/10 dark:bg-white/10 px-2 py-0.5 rounded-full cursor-pointer" title="AutoSave">
+          <div className="hidden sm:flex items-center gap-1.5 text-[11px] bg-black/10 dark:bg-white/10 px-2 py-0.5 rounded-full cursor-pointer" title="AutoSave">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="hidden md:inline font-bold text-white" style={{ color: "#FFFFFF" }}>AutoSave</span>
+            <span className="hidden lg:inline font-bold text-white" style={{ color: "#FFFFFF" }}>AutoSave</span>
           </div>
 
           {/* Save Floppy Icon */}
           <button
             type="button"
             onClick={handleManualSave}
-            className="p-1 hover:bg-black/10 dark:hover:bg-white/10 rounded transition-colors"
+            className="p-1.5 sm:p-1 hover:bg-white/15 rounded-lg sm:rounded transition-colors"
             title="Save Document (Ctrl+S)"
           >
             <Check className="w-4 h-4 text-emerald-400" />
@@ -2206,7 +2115,7 @@ export function WordEditor() {
           <button
             type="button"
             onClick={() => format("undo")}
-            className="p-1 hover:bg-white/15 rounded text-white transition-colors"
+            className="p-1.5 sm:p-1 hover:bg-white/15 rounded-lg sm:rounded text-white transition-colors"
             title="Undo (Ctrl+Z)"
           >
             <Undo2 className="w-4 h-4 text-white" />
@@ -2214,7 +2123,7 @@ export function WordEditor() {
           <button
             type="button"
             onClick={() => format("redo")}
-            className="p-1 hover:bg-white/15 rounded text-white transition-colors"
+            className="p-1.5 sm:p-1 hover:bg-white/15 rounded-lg sm:rounded text-white transition-colors"
             title="Redo (Ctrl+Y)"
           >
             <Redo2 className="w-4 h-4 text-white" />
@@ -2222,7 +2131,7 @@ export function WordEditor() {
           <button
             type="button"
             onClick={handlePrintOrPdf}
-            className="p-1 hover:bg-white/15 rounded text-white transition-colors"
+            className="hidden md:inline-flex p-1 hover:bg-white/15 rounded text-white transition-colors"
             title="Quick Print Preview (Ctrl+P)"
           >
             <Printer className="w-4 h-4 text-white" />
@@ -2230,7 +2139,7 @@ export function WordEditor() {
         </div>
 
         {/* Center: Editable Document Name & Live Totals Badge */}
-        <div className="flex items-center gap-2 max-w-sm sm:max-w-xl truncate">
+        <div className="flex items-center gap-2 flex-1 min-w-0 justify-center max-w-sm sm:max-w-xl">
           <input
             type="text"
             value={store.docTitle}
@@ -2241,15 +2150,15 @@ export function WordEditor() {
               setTimeout(() => store.setSaveStatus("saved"), 450);
             }}
             title="Click to rename document"
-            className="doc-title-input bg-white/15 hover:bg-white/20 focus:bg-white/25 text-white font-bold text-xs sm:text-sm px-3 py-1 rounded border border-white/25 focus:border-red-500 outline-none text-center shadow-inner truncate placeholder-white/60" style={{ color: "#FFFFFF", backgroundColor: "rgba(255,255,255,0.15)" }}
+            className="doc-title-input w-full max-w-[170px] sm:max-w-[240px] bg-white/15 hover:bg-white/20 focus:bg-white/25 text-white font-bold text-xs sm:text-sm px-2.5 sm:px-3 py-1 rounded border border-white/25 focus:border-red-500 outline-none text-center shadow-inner truncate placeholder-white/60" style={{ color: "#FFFFFF", backgroundColor: "rgba(255,255,255,0.15)" }}
           />
-          <span className="text-xs font-bold text-white/90 hidden sm:inline">- Word</span>
+          <span className="text-xs font-bold text-white/90 hidden lg:inline">- Word</span>
 
           {/* Prominent Live Totals & Stats Badge in Header */}
           <button
             type="button"
             onClick={() => setShowWordCountModal(true)}
-            className="hidden md:flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 px-2.5 py-1 rounded-md text-white text-[11px] font-semibold transition-all shadow-sm shrink-0"
+            className="hidden lg:flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 px-2.5 py-1 rounded-md text-white text-[11px] font-semibold transition-all shadow-sm shrink-0"
             title="Click to view detailed Document Statistics & Totals"
           >
             <span className="flex items-center gap-1 text-rose-400 font-bold">
@@ -2265,9 +2174,24 @@ export function WordEditor() {
           </button>
         </div>
 
-        {/* Right: Window Controls, Share */}
-        <div className="flex items-center gap-2">
-          {/* Ribbon Display Options */}
+        {/* Right: Mobile Tools Toggle, Window Controls, Share */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Mobile Full Ribbon Toggle */}
+          <button
+            type="button"
+            onClick={() => setShowMobileRibbon((prev) => !prev)}
+            className={`md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ${
+              showMobileRibbon
+                ? "bg-red-600 border-red-500 text-white"
+                : "bg-white/10 border-white/20 text-white"
+            }`}
+            title="Toggle full Word ribbon tools"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span>{showMobileRibbon ? "Hide" : "Tools"}</span>
+          </button>
+
+          {/* Desktop Ribbon Display Options */}
           <button
             type="button"
             onClick={() =>
@@ -2279,7 +2203,7 @@ export function WordEditor() {
                   : "tabs-and-commands"
               )
             }
-            className="p-1 hover:bg-white/15 rounded transition-colors text-white"
+            className="hidden md:inline-flex p-1 hover:bg-white/15 rounded transition-colors text-white"
             style={{ color: "#FFFFFF" }}
             title={`Ribbon Display Mode: ${store.ribbonDisplayMode}`}
           >
@@ -2290,7 +2214,7 @@ export function WordEditor() {
           <button
             type="button"
             onClick={() => store.setRibbonDisplayMode("tabs-only")}
-            className="p-1 hover:bg-white/15 rounded text-xs px-2 text-white font-bold transition-colors"
+            className="hidden md:inline-flex p-1 hover:bg-white/15 rounded text-xs px-2 text-white font-bold transition-colors"
             style={{ color: "#FFFFFF" }}
             title="Minimize Ribbon"
           >
@@ -2299,7 +2223,7 @@ export function WordEditor() {
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="p-1 hover:bg-white/15 rounded text-xs px-2 text-white font-bold transition-colors"
+            className="hidden md:inline-flex p-1 hover:bg-white/15 rounded text-xs px-2 text-white font-bold transition-colors"
             style={{ color: "#FFFFFF" }}
             title="Maximize / Restore"
           >
@@ -2312,21 +2236,21 @@ export function WordEditor() {
                 window.location.href = "/";
               }
             }}
-            className="p-1 hover:bg-red-600 rounded text-xs px-2 text-white font-bold transition-colors"
+            className="hidden md:inline-flex p-1 hover:bg-red-600 rounded text-xs px-2 text-white font-bold transition-colors"
             style={{ color: "#FFFFFF" }}
             title="Close & Exit to Main Page"
           >
             ✕
           </button>
 
-          {/* Share Button */}
+          {/* Share Button (Desktop) */}
           <button
             type="button"
             onClick={() => {
               store.setShowBackstage(true);
               store.setBackstageSection("share");
             }}
-            className="inline-flex items-center gap-1.5 bg-white/15 border border-white/25 hover:bg-white/25 text-white font-bold px-2.5 py-1 rounded text-xs transition-colors shadow-sm"
+            className="hidden sm:inline-flex items-center gap-1.5 bg-white/15 border border-white/25 hover:bg-white/25 text-white font-bold px-2.5 py-1 rounded text-xs transition-colors shadow-sm"
             style={{ color: "#FFFFFF" }}
           >
             <Upload className="w-3.5 h-3.5 rotate-45 text-rose-400" />
@@ -2339,7 +2263,7 @@ export function WordEditor() {
       {/* =========================================================================
           2. RIBBON TABS BAR (All 10 Core + Contextual Tabs)
           ========================================================================= */}
-      {store.ribbonDisplayMode !== "auto-hide" && (
+      {store.ribbonDisplayMode !== "auto-hide" && (!isMobileViewport || showMobileRibbon) && (
         <nav className={`${getHeaderBg()} px-2 flex items-center gap-0.5 select-none text-xs border-b border-black/10 dark:border-white/10 shrink-0 print:hidden z-20 overflow-x-auto`}>
           {/* File Backstage Tab */}
           <button
@@ -2532,7 +2456,7 @@ export function WordEditor() {
       {/* =========================================================================
           3. RIBBON TOOLBAR BODY (All Categorized Groups)
           ========================================================================= */}
-      {store.ribbonDisplayMode === "tabs-and-commands" && (
+      {store.ribbonDisplayMode === "tabs-and-commands" && (!isMobileViewport || showMobileRibbon) && (
         <div
           onMouseDown={(e) => {
             const el = e.target as HTMLElement;
@@ -4528,7 +4452,7 @@ export function WordEditor() {
       {/* =========================================================================
           4. HORIZONTAL MARGIN RULER
           ========================================================================= */}
-      {store.showRuler && (
+      {store.showRuler && (!isMobileViewport || showMobileRibbon) && (
         <div className="bg-[#F3F2F1] dark:bg-neutral-800 border-b border-neutral-300 dark:border-neutral-700 h-5 flex items-center justify-center select-none text-[9px] opacity-60 overflow-hidden shrink-0 print:hidden">
           <div
             className="flex items-center justify-between font-mono tracking-widest px-4"
@@ -4683,111 +4607,6 @@ export function WordEditor() {
             </div>
           )}
         </div>
-
-        {/* Right Collapsible AI Copilot Drawer */}
-        {store.activeSidePane === "ai" && (
-          <aside className="fixed inset-0 z-50 md:static md:w-80 lg:w-96 md:z-20 bg-white dark:bg-neutral-800 border-l border-neutral-300 dark:border-neutral-700 flex flex-col shrink-0 print:hidden shadow-lg">
-            <div className="p-3 border-b border-neutral-300 dark:border-neutral-700 flex items-center justify-between">
-              <div className="flex items-center gap-1.5 font-bold text-sm text-[#185ABD] dark:text-blue-400">
-                <Sparkles className="w-4 h-4 text-amber-500" />
-                <span>Word AI Copilot</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => store.setActiveSidePane("none")}
-                className="opacity-60 hover:opacity-100"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-3 border-b border-neutral-200 dark:border-neutral-700 grid grid-cols-2 gap-1.5">
-              <button
-                type="button"
-                disabled={aiLoading}
-                onClick={() => handleAiAction("rewrite")}
-                className="px-2 py-1.5 bg-blue-50 dark:bg-neutral-700 border border-blue-200 dark:border-neutral-600 text-xs rounded text-left font-medium hover:bg-blue-100"
-              >
-                ✨ Rewrite Selection
-              </button>
-              <button
-                type="button"
-                disabled={aiLoading}
-                onClick={() => handleAiAction("grammar")}
-                className="px-2 py-1.5 bg-emerald-50 dark:bg-neutral-700 border border-emerald-200 dark:border-neutral-600 text-xs rounded text-left font-medium hover:bg-emerald-100"
-              >
-                ✓ Fix Grammar
-              </button>
-              <button
-                type="button"
-                disabled={aiLoading}
-                onClick={() => handleAiAction("summarize")}
-                className="px-2 py-1.5 bg-amber-50 dark:bg-neutral-700 border border-amber-200 dark:border-neutral-600 text-xs rounded text-left font-medium hover:bg-amber-100"
-              >
-                📋 Executive Summary
-              </button>
-              <button
-                type="button"
-                disabled={aiLoading}
-                onClick={() => handleAiAction("expand")}
-                className="px-2 py-1.5 bg-indigo-50 dark:bg-neutral-700 border border-indigo-200 dark:border-neutral-600 text-xs rounded text-left font-medium hover:bg-indigo-100"
-              >
-                📈 Expand Points
-              </button>
-            </div>
-
-            <div className="flex-1 p-3 overflow-y-auto space-y-3 text-xs">
-              {aiChatHistory.map((msg, i) => (
-                <div
-                  key={i}
-                  className={`p-2.5 rounded-lg leading-relaxed ${
-                    msg.role === "user"
-                      ? "bg-blue-600 text-white ml-4"
-                      : "bg-neutral-100 dark:bg-neutral-700 text-slate-900 dark:text-white mr-4"
-                  }`}
-                >
-                  <p className="font-bold text-[10px] uppercase opacity-75 mb-1">
-                    {msg.role === "user" ? "You" : "Copilot"}
-                  </p>
-                  <p className="whitespace-pre-wrap">{msg.text}</p>
-                </div>
-              ))}
-              {aiLoading && (
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#185ABD] p-2 animate-pulse">
-                  <Sparkles className="w-4 h-4 animate-spin" />
-                  <span>Copilot is writing...</span>
-                </div>
-              )}
-            </div>
-
-            <div className="p-3 border-t border-neutral-300 dark:border-neutral-700 flex items-center gap-2">
-              <input
-                type="text"
-                placeholder="Ask Copilot anything..."
-                value={aiPrompt}
-                onChange={(e) => setAiPrompt(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && aiPrompt.trim()) {
-                    handleAiAction("custom", aiPrompt);
-                    setAiPrompt("");
-                  }
-                }}
-                className="flex-1 border border-neutral-300 dark:border-neutral-600 rounded px-3 py-1.5 text-xs bg-transparent outline-none focus:border-[#185ABD]"
-              />
-              <button
-                type="button"
-                disabled={aiLoading || !aiPrompt.trim()}
-                onClick={() => {
-                  handleAiAction("custom", aiPrompt);
-                  setAiPrompt("");
-                }}
-                className="bg-[#185ABD] text-white px-3 py-1.5 rounded text-xs font-bold hover:bg-[#004E8C] disabled:opacity-50"
-              >
-                Send
-              </button>
-            </div>
-          </aside>
-        )}
 
         {/* Right Collapsible Threaded Comments Panel */}
         {store.activeSidePane === "comments" && (
@@ -5074,15 +4893,18 @@ export function WordEditor() {
             e.preventDefault();
           }
         }}
-        className="md:hidden bg-[#140E11] border-t border-white/10 px-2 py-1.5 flex items-center gap-1.5 overflow-x-auto shrink-0 print:hidden z-20"
+        className="md:hidden bg-[#140E11] border-t border-white/10 px-2 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0 print:hidden z-20"
       >
-        <button type="button" onClick={() => format("undo")} className="p-2 rounded-lg bg-white/5 active:bg-white/15 shrink-0" title="Undo">
-          <Undo2 className="w-4 h-4 text-white" />
+        <button type="button" onClick={() => format("formatBlock", "H1")} className="px-2.5 py-2 rounded-lg bg-white/5 active:bg-white/15 text-xs font-extrabold text-white shrink-0" title="Heading 1">
+          H1
         </button>
-        <button type="button" onClick={() => format("redo")} className="p-2 rounded-lg bg-white/5 active:bg-white/15 shrink-0" title="Redo">
-          <Redo2 className="w-4 h-4 text-white" />
+        <button type="button" onClick={() => format("formatBlock", "H2")} className="px-2.5 py-2 rounded-lg bg-white/5 active:bg-white/15 text-xs font-bold text-white shrink-0" title="Heading 2">
+          H2
         </button>
-        <span className="w-px h-5 bg-white/15 shrink-0" />
+        <button type="button" onClick={() => format("formatBlock", "P")} className="px-2.5 py-2 rounded-lg bg-white/5 active:bg-white/15 text-xs font-medium text-white shrink-0" title="Body Text">
+          Body
+        </button>
+        <span className="w-px h-6 bg-white/15 shrink-0" />
         <button type="button" onClick={() => format("bold")} className="p-2 rounded-lg bg-white/5 active:bg-white/15 shrink-0" title="Bold">
           <Bold className="w-4 h-4 text-white" />
         </button>
@@ -5095,17 +4917,23 @@ export function WordEditor() {
         <button type="button" onClick={() => format("insertUnorderedList")} className="p-2 rounded-lg bg-white/5 active:bg-white/15 shrink-0" title="Bullet List">
           <List className="w-4 h-4 text-white" />
         </button>
+        <button type="button" onClick={() => format("insertOrderedList")} className="p-2 rounded-lg bg-white/5 active:bg-white/15 shrink-0" title="Numbered List">
+          <ListOrdered className="w-4 h-4 text-white" />
+        </button>
+        <button type="button" onClick={() => format("justifyLeft")} className="p-2 rounded-lg bg-white/5 active:bg-white/15 shrink-0" title="Align Left">
+          <AlignLeft className="w-4 h-4 text-white" />
+        </button>
         <button type="button" onClick={() => format("justifyCenter")} className="p-2 rounded-lg bg-white/5 active:bg-white/15 shrink-0" title="Center Align">
           <AlignCenter className="w-4 h-4 text-white" />
         </button>
         <button type="button" onClick={() => insertQuickTable(3, 3)} className="p-2 rounded-lg bg-white/5 active:bg-white/15 shrink-0" title="Insert Table">
           <TableIcon className="w-4 h-4 text-rose-400" />
         </button>
-        <span className="w-px h-5 bg-white/15 shrink-0" />
+        <span className="w-px h-6 bg-white/15 shrink-0" />
         <button
           type="button"
           onClick={() => setMobilePageReflow(!mobilePageReflow)}
-          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold shrink-0 border ${
+          className={`px-2.5 py-2 rounded-lg text-[11px] font-bold shrink-0 border ${
             mobilePageReflow ? "bg-red-600/20 border-red-500/40 text-rose-300" : "bg-white/5 border-white/15 text-white"
           }`}
         >
@@ -5113,16 +4941,17 @@ export function WordEditor() {
         </button>
         <button
           type="button"
-          onClick={() => store.setActiveSidePane(store.activeSidePane === "ai" ? "none" : "ai")}
-          className="px-2.5 py-1.5 rounded-lg bg-white/5 text-[11px] font-bold text-amber-300 flex items-center gap-1 shrink-0"
+          onClick={handleExportDocx}
+          disabled={isExporting}
+          className="px-2.5 py-2 rounded-lg bg-white/10 border border-white/15 text-[11px] font-bold text-white flex items-center gap-1 shrink-0"
         >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>AI</span>
+          <FileText className="w-3.5 h-3.5 text-rose-400" />
+          <span>DOCX</span>
         </button>
         <button
           type="button"
           onClick={handlePrintOrPdf}
-          className="px-2.5 py-1.5 rounded-lg bg-red-600 text-[11px] font-bold text-white flex items-center gap-1 shrink-0"
+          className="px-2.5 py-2 rounded-lg bg-red-600 text-[11px] font-bold text-white flex items-center gap-1 shrink-0"
         >
           <Download className="w-3.5 h-3.5" />
           <span>PDF</span>

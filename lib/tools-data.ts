@@ -579,141 +579,21 @@ export const ALL_TOOLS: ToolItem[] = [
     features: ["Batch convert support", "WebP modern web formatting", "Lossless PNG output"]
   },
 
-  // --- AI WORKSPACE ---
+  // --- PRESENTATION SUITE ---
   {
-    id: "ai-pdf-assistant",
-    slug: "ai-pdf-assistant",
-    title: "AI PDF Document Assistant",
-    shortDescription: "Chat with your PDF documents, ask complex questions, and find citations.",
-    longDescription: "Upload textbooks, research papers, legal contracts, or technical manuals. Ask questions in plain language and receive precise, source-cited answers.",
-    category: "ai",
-    categoryLabel: "AI Workspace",
-    iconName: "Bot",
+    id: "presentation-maker",
+    slug: "presentation-maker",
+    title: "PowerPoint Presentation Studio",
+    shortDescription: "Create 16:9 slide decks offline with themes, layouts, speaker notes, and real .pptx export.",
+    longDescription: "Build clean, modern widescreen presentations completely offline. Choose slide layouts, obsidian & executive themes, add images and speaker notes, present fullscreen, or export real editable .pptx files.",
+    category: "work",
+    categoryLabel: "Work Zone",
+    iconName: "Presentation",
     isPopular: true,
+    isNew: true,
     status: "available",
-    badge: "Live Gemini AI",
-    acceptTypes: ".pdf",
-    features: ["Grounded citations", "Page-level references", "Prompt injection defense"]
-  },
-  {
-    id: "ai-notes-summarizer",
-    slug: "ai-notes-summarizer",
-    title: "AI Document Summarizer",
-    shortDescription: "Summarize 50+ page documents, lectures, and transcripts into 3-minute briefs.",
-    longDescription: "Extract executive summaries, critical takeaways, action items, and flash summaries from dense documents with AI intelligence.",
-    category: "ai",
-    categoryLabel: "AI Workspace",
-    iconName: "FileSpreadsheet",
-    status: "available",
-    badge: "Live Gemini AI",
-    acceptTypes: ".pdf,.docx,.txt",
-    features: ["Executive bullet points", "Key definition highlights", "DOCX & PDF export"]
-  },
-  {
-    id: "ai-resume-assistant",
-    slug: "ai-resume-assistant",
-    title: "AI Resume Assistant",
-    shortDescription: "AI that audits your resume against target job descriptions and enhances impact.",
-    longDescription: "Scan your resume against any job description to discover missing keywords, score ATS compatibility, and rewrite bullet points using the STAR formula.",
-    category: "ai",
-    categoryLabel: "AI Workspace",
-    iconName: "Wand2",
-    status: "available",
-    badge: "Live Gemini AI",
-    acceptTypes: ".pdf,.docx",
-    features: ["Keyword gap analysis", "STAR bullet rewrites", "Zero false hallucination"]
-  },
-  {
-    id: "ai-email-writer",
-    slug: "ai-email-writer",
-    title: "AI Email Assistant",
-    shortDescription: "Draft high-converting client emails and sensitive workplace replies with AI.",
-    longDescription: "Feed a quick bulleted thought and let AI draft a polite, well-structured corporate communication tailored to your recipient and intent.",
-    category: "ai",
-    categoryLabel: "AI Workspace",
-    iconName: "MessageSquare",
-    status: "available",
-    badge: "Live Gemini AI",
-    features: ["6 Workplace tone presets", "10 Ready-made templates", "TXT & DOCX export"]
-  },
-  {
-    id: "ai-quiz-generator",
-    slug: "ai-quiz-generator",
-    title: "AI Quiz Generator",
-    shortDescription: "Automatically generate smart MCQs and flash tests from any lecture or document.",
-    longDescription: "Turn any syllabus chapter or uploaded PDF into high-yield exam practice questions with Bloom's taxonomy difficulty progression.",
-    category: "ai",
-    categoryLabel: "AI Workspace",
-    iconName: "Cpu",
-    status: "available",
-    badge: "Live Gemini AI",
-    acceptTypes: ".pdf,.txt",
-    features: ["Difficulty progression", "Interactive instant scoring", "Student Zone sync"]
-  },
-  {
-    id: "ai-notes-generator",
-    slug: "ai-notes-generator",
-    title: "AI Notes Generator",
-    shortDescription: "Generate structured study notes and revision outlines from topics or textbooks.",
-    longDescription: "Transform syllabus outlines, lectures, or uploaded textbooks into structured study notes with high-yield definitions and key takeaways.",
-    category: "ai",
-    categoryLabel: "AI Workspace",
-    iconName: "BookOpen",
-    status: "available",
-    badge: "Live Gemini AI",
-    features: ["Beginner to detailed styles", "Notes Manager integration", "DOCX & PDF export"]
-  },
-  {
-    id: "ai-flashcard-generator",
-    slug: "ai-flashcard-generator",
-    title: "AI Flashcard Generator",
-    shortDescription: "Produce active recall question-answer flashcard decks with 3D flip card study.",
-    longDescription: "Generate question-answer pairs from study topics or uploaded PDFs with shuffle and mastery tracking.",
-    category: "ai",
-    categoryLabel: "AI Workspace",
-    iconName: "Layers",
-    status: "available",
-    badge: "Live Gemini AI",
-    features: ["Active recall testing", "Shuffle and mastery", "Student Zone sync"]
-  },
-  {
-    id: "ai-text-rewriter",
-    slug: "ai-text-rewriter",
-    title: "AI Text Rewriter",
-    shortDescription: "Refactor rough drafts into polished executive prose or simplified plain English.",
-    longDescription: "Rewrite, simplify, expand, or professionally polish text with side-by-side comparison and instant copy.",
-    category: "ai",
-    categoryLabel: "AI Workspace",
-    iconName: "FileEdit",
-    status: "available",
-    badge: "Live Gemini AI",
-    features: ["5 Rewrite modes", "Side-by-side review", "Clarity enhancement"]
-  },
-  {
-    id: "ai-grammar-checker",
-    slug: "ai-grammar-checker",
-    title: "AI Grammar Checker",
-    shortDescription: "Detect spelling, grammatical, and stylistic slips with interactive accept/reject cards.",
-    longDescription: "Inspect your text for grammar and clarity issues with transparent explanation cards without overwriting original work.",
-    category: "ai",
-    categoryLabel: "AI Workspace",
-    iconName: "SpellCheck",
-    status: "available",
-    badge: "Live Gemini AI",
-    features: ["Interactive accept/reject", "Detailed explanations", "Zero silent overwrites"]
-  },
-  {
-    id: "ai-explain-anything",
-    slug: "ai-explain-anything",
-    title: "AI Explain Anything",
-    shortDescription: "Deconstruct complex academic or technical topics with clear real-world analogies.",
-    longDescription: "Understand any difficult concept with intuitive everyday mental models, step-by-step depth, and beginner-to-advanced levels.",
-    category: "ai",
-    categoryLabel: "AI Workspace",
-    iconName: "Lightbulb",
-    status: "available",
-    badge: "Live Gemini AI",
-    features: ["Everyday mental models", "Step-by-step mechanisms", "Beginner to advanced"]
+    badge: "Offline .PPTX",
+    features: ["16:9 slide layouts", "Offline .pptx OpenXML export", "Fullscreen slideshow mode"]
   }
 ];
 
@@ -722,7 +602,6 @@ export const POPULAR_TOOLS = ALL_TOOLS.filter((t) => t.isPopular);
 export const PDF_TOOLS = ALL_TOOLS.filter((t) => t.category === "pdf");
 export const STUDENT_TOOLS = ALL_TOOLS.filter((t) => t.category === "student");
 export const WORK_TOOLS = ALL_TOOLS.filter((t) => t.category === "work");
-export const AI_TOOLS = ALL_TOOLS.filter((t) => t.category === "ai");
 export const IMAGE_TOOLS = ALL_TOOLS.filter((t) => t.category === "image");
 
 export function getToolBySlug(slug: string): ToolItem | undefined {

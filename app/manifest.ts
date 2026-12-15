@@ -62,10 +62,10 @@ export default function manifest(): MetadataRoute.Manifest {
         icons: [{ src: "/brand/logo-192.png", sizes: "192x192" }],
       },
       {
-        name: "AI Workspace",
-        short_name: "AI Tools",
-        description: "Summarize PDFs, check grammar, and rewrite text",
-        url: "/ai-workspace",
+        name: "PowerPoint Studio",
+        short_name: "Slides",
+        description: "Create 16:9 slide decks and export offline .pptx files",
+        url: "/documents/presentation",
         icons: [{ src: "/brand/logo-192.png", sizes: "192x192" }],
       },
       {

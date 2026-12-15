@@ -125,8 +125,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/ai-workspace" className="text-[#FB7185] hover:underline font-semibold">
-                  AI Workspace Hub →
+                <Link href="/documents/presentation" className="text-[#FB7185] hover:underline font-semibold">
+                  PowerPoint Studio →
                 </Link>
               </li>
             </ul>

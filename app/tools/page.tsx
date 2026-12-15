@@ -59,12 +59,6 @@ function ToolsDirectoryContent() {
       count: ALL_TOOLS.filter((t) => t.category === "work").length,
     },
     {
-      id: "ai",
-      label: "AI Workspace",
-      icon: Sparkles,
-      count: ALL_TOOLS.filter((t) => t.category === "ai").length,
-    },
-    {
       id: "image",
       label: "Image Tools",
       icon: Sliders,

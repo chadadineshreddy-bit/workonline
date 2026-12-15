@@ -1,4 +1,4 @@
-export type ToolCategory = 'pdf' | 'student' | 'work' | 'ai' | 'image' | 'calculator';
+export type ToolCategory = 'pdf' | 'student' | 'work' | 'image' | 'calculator';
 
 export type ToolStatus = 'available' | 'coming-soon' | 'beta';
 

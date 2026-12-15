@@ -80,10 +80,10 @@ export default function NotFound() {
               Work Zone
             </Link>
             <Link
-              href="/ai-workspace"
+              href="/documents/presentation"
               className="text-xs px-3 py-1 rounded-full liquid-glass-pill text-[#202124] hover:text-[#F04452] transition-colors"
             >
-              AI Workspace
+              PowerPoint Studio
             </Link>
           </div>
         </div>

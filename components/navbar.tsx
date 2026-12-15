@@ -15,6 +15,7 @@ import {
   Briefcase,
   FileText,
   FileEdit,
+  Presentation,
   Compass,
   User,
   Settings,
@@ -90,7 +91,7 @@ export function Navbar() {
     { name: "Document Studio", href: "/documents", icon: FileEdit },
     { name: "Student Zone", href: "/student-zone", icon: GraduationCap },
     { name: "Employee Zone", href: "/work-zone", icon: Briefcase },
-    { name: "AI Workspace", href: "/ai-workspace", icon: Sparkles },
+    { name: "PowerPoint", href: "/documents/presentation", icon: Presentation },
     { name: "All Tools", href: "/tools", icon: Compass },
   ];
 

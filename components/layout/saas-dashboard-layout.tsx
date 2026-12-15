@@ -11,6 +11,7 @@ import {
   Star,
   FileText,
   FileEdit,
+  Presentation,
   GraduationCap,
   Briefcase,
   Sparkles,
@@ -157,12 +158,12 @@ export function SaasDashboardLayout({ children }: SaasDashboardLayoutProps) {
       ],
     },
     {
-      group: "AI WORKSPACE",
+      group: "DOCUMENT STUDIO",
       items: [
-        { label: "AI Assistant", href: "/ai-workspace", icon: Sparkles, badge: "Gemini" },
-        { label: "AI PDF Assistant", href: "/tools/pdf-ai-assistant", icon: Brain },
-        { label: "AI Notes", href: "/ai-workspace/notes-generator", icon: BookOpen },
-        { label: "AI Quiz Generator", href: "/ai-workspace/quiz-generator", icon: HelpCircle },
+        { label: "Word Editor", href: "/documents/editor", icon: FileEdit, badge: "DOCX" },
+        { label: "PowerPoint Studio", href: "/documents/presentation", icon: Presentation, badge: "PPTX" },
+        { label: "Resume Builder", href: "/documents/resume-builder", icon: FileText },
+        { label: "Document Hub", href: "/documents", icon: BookOpen },
       ],
     },
     {
@@ -446,11 +447,11 @@ export function SaasDashboardLayout({ children }: SaasDashboardLayoutProps) {
                   Work
                 </Link>
                 <Link
-                  href="/ai-workspace"
+                  href="/documents/presentation"
                   className="px-3 py-1 rounded-full text-xs font-semibold text-[#DC2626] dark:text-[#FB7185] bg-red-500/10 border border-[#DC2626]/20 hover:bg-red-500/20 transition-colors flex items-center gap-1"
                 >
-                  <Sparkles className="w-3 h-3 text-[#DC2626]" />
-                  <span>AI</span>
+                  <Presentation className="w-3 h-3 text-[#DC2626]" />
+                  <span>Slides</span>
                 </Link>
               </div>
 

@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/documents",
     "/student-zone",
     "/work-zone",
-    "/ai-workspace",
+    "/documents/presentation",
     "/about",
     "/contact",
     "/privacy",
@@ -63,28 +63,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  // AI Workspace Sub-Tools
-  const aiRoutes = [
-    "/ai-workspace/pdf-assistant",
-    "/ai-workspace/summarizer",
-    "/ai-workspace/notes-generator",
-    "/ai-workspace/quiz-generator",
-    "/ai-workspace/flashcard-generator",
-    "/ai-workspace/resume-assistant",
-    "/ai-workspace/email-assistant",
-    "/ai-workspace/text-rewriter",
-    "/ai-workspace/grammar-checker",
-    "/ai-workspace/explain-anything",
-  ].map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: now,
-    changeFrequency: "weekly" as const,
-    priority: 0.85,
-  }));
-
-  // Document Studio Sub-Tools
+  // Document Studio & Presentation Sub-Tools
   const docRoutes = [
     "/documents/editor",
+    "/documents/presentation",
     "/documents/resume-builder",
     "/documents/cover-letter",
     "/documents/invoice-generator",
@@ -94,7 +76,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${baseUrl}${route}`,
     lastModified: now,
     changeFrequency: "weekly" as const,
-    priority: 0.8,
+    priority: 0.85,
   }));
 
   // Dynamic Catalog of PDF Tools (/tools/[slug])
@@ -109,7 +91,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...coreRoutes,
     ...studentRoutes,
     ...workRoutes,
-    ...aiRoutes,
     ...docRoutes,
     ...toolRoutes,
   ];

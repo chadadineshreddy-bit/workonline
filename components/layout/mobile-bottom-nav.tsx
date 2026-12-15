@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, FileText, FileEdit, Sparkles, LayoutDashboard } from "lucide-react";
+import { Home, FileText, FileEdit, Presentation, LayoutDashboard } from "lucide-react";
 
 export function MobileBottomNav() {
   const pathname = usePathname();
@@ -12,7 +12,7 @@ export function MobileBottomNav() {
     { name: "Home", href: "/", icon: Home },
     { name: "PDF Tools", href: "/tools?category=pdf", icon: FileText },
     { name: "Word", href: "/documents/editor", icon: FileEdit },
-    { name: "AI", href: "/ai-workspace", icon: Sparkles },
+    { name: "Slides", href: "/documents/presentation", icon: Presentation },
     { name: "Workspace", href: "/workspace", icon: LayoutDashboard },
   ];
 

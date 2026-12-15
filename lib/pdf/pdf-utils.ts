@@ -121,16 +121,56 @@ export function getSafeFileName(
 
 /**
  * Triggers a browser download for a Blob object and revokes the URL after downloading.
+ * Automatically uses native Android Filesystem + Share sheet when running inside Capacitor.
  */
 export function triggerBlobDownload(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  if (typeof window !== "undefined") {
+    void (async () => {
+      try {
+        const { Capacitor } = await import("@capacitor/core");
+        if (Capacitor.isNativePlatform()) {
+          const { Filesystem, Directory } = await import("@capacitor/filesystem");
+          const { Share } = await import("@capacitor/share");
+
+          const base64Data = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const result = typeof reader.result === "string" ? reader.result : "";
+              const commaIndex = result.indexOf(",");
+              resolve(commaIndex >= 0 ? result.slice(commaIndex + 1) : result);
+            };
+            reader.onerror = () => reject(reader.error);
+            reader.readAsDataURL(blob);
+          });
+
+          const savedFile = await Filesystem.writeFile({
+            path: filename,
+            data: base64Data,
+            directory: Directory.Cache,
+            recursive: true,
+          });
+
+          await Share.share({
+            title: filename,
+            url: savedFile.uri,
+            dialogTitle: `Save or Share ${filename}`,
+          });
+          return;
+        }
+      } catch {
+        // Fall back to standard browser anchor download
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    })();
+  }
 }
 
 /**

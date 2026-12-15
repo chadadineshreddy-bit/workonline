@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { AppShell } from "@/components/layout/app-shell";
+import { MobileAppProvider } from "@/components/pwa/mobile-app-provider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -23,14 +24,26 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://workonline.app";
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
-    { media: "(prefers-color-scheme: dark)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: light)", color: "#070405" },
+    { media: "(prefers-color-scheme: dark)", color: "#070405" },
   ],
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  applicationName: "WorkOnline",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "WorkOnline",
+  },
+  formatDetection: {
+    telephone: false,
+  },
   title: {
     default: "WorkOnline — Everything You Need to Work Smarter, 100% Free.",
     template: "%s | WorkOnline",
@@ -195,9 +208,11 @@ export default function RootLayout({
 
         <AuthProvider>
           <ThemeProvider>
-            <AppShell>
-              {children}
-            </AppShell>
+            <MobileAppProvider>
+              <AppShell>
+                {children}
+              </AppShell>
+            </MobileAppProvider>
           </ThemeProvider>
         </AuthProvider>
       </body>

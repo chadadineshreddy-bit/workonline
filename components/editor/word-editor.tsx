@@ -131,9 +131,13 @@ import { AutoCorrectOptionsModal } from "./autocorrect-options-modal";
 import { CrashRecoveryPane } from "./crash-recovery-pane";
 import { processTypingReplacement, applySmartQuotes, linkifyUrlsAndEmails } from "./autocorrect-engine";
 import { processFieldCodesInHtml, evaluateFieldExpression } from "./field-codes-engine";
+import { useMobileApp } from "@/components/pwa/mobile-app-provider";
 
 export function WordEditor() {
   const store = useWordStore();
+  const { openInstallModal } = useMobileApp();
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [mobilePageReflow, setMobilePageReflow] = useState(true);
 
   // Local Editor State
   const [outlineItems, setOutlineItems] = useState<{ id: string; text: string; level: number }[]>([]);
@@ -601,11 +605,18 @@ export function WordEditor() {
     document.addEventListener("selectionchange", handleSelectionChange);
     document.addEventListener("mousedown", handleOutsideClick);
 
+    const checkMobileViewport = () => {
+      setIsMobileViewport(window.innerWidth < 840);
+    };
+    checkMobileViewport();
+    window.addEventListener("resize", checkMobileViewport);
+
     return () => {
       clearInterval(recoveryTimer);
       window.removeEventListener("keydown", handleGlobalKeyDown);
       document.removeEventListener("selectionchange", handleSelectionChange);
       document.removeEventListener("mousedown", handleOutsideClick);
+      window.removeEventListener("resize", checkMobileViewport);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store.showFieldCodes, store.fieldsLocked]);
@@ -2081,7 +2092,7 @@ export function WordEditor() {
 
   return (
     <div
-      className={`word-studio-root w-full h-screen flex flex-col ${getWorkspaceBg()} overflow-hidden font-sans relative text-white`}
+      className={`word-studio-root w-full h-[100dvh] flex flex-col ${getWorkspaceBg()} overflow-hidden font-sans relative text-white`}
       onDragOver={(e) => {
         e.preventDefault();
         setIsDraggingOver(true);
@@ -4387,11 +4398,11 @@ export function WordEditor() {
               <div className="flex flex-col justify-between items-center px-2 border-r border-current/20">
                 <button
                   type="button"
-                  onClick={() => alert("Install as PWA: Tap your browser's 'Add to Home Screen' or 'Install App' to use offline on iOS/Android.")}
+                  onClick={openInstallModal}
                   className="flex flex-col items-center justify-center p-1.5 hover:bg-black/5 dark:hover:bg-white/10 rounded w-18"
-                  title="Get Mobile App"
+                  title="Install WorkOnline Mobile App (Android / iOS / Play Store)"
                 >
-                  <Globe className="w-5 h-5 text-cyan-600" />
+                  <Globe className="w-5 h-5 text-cyan-500" />
                   <span className="text-[10px] mt-0.5 font-medium text-center leading-tight">Get Word App</span>
                 </button>
                 <span className="text-[9px] opacity-60 font-medium">Mobile</span>
@@ -4518,12 +4529,12 @@ export function WordEditor() {
       )}
 
       {/* =========================================================================
-          5. DOCUMENT CANVAS WORKSPACE (True Multi-Page Physical Layout)
+          5. DOCUMENT CANVAS WORKSPACE (True Multi-Page Physical Layout + Mobile Reflow)
           ========================================================================= */}
       <div className="flex-1 flex overflow-hidden relative">
         {/* Navigation Pane Side Panel */}
         {store.showNavigationPane && (
-          <aside className="w-64 bg-white dark:bg-neutral-800 border-r border-neutral-300 dark:border-neutral-700 p-4 space-y-4 overflow-y-auto shrink-0 print:hidden">
+          <aside className="fixed inset-0 z-50 md:static md:w-64 md:z-auto bg-white dark:bg-neutral-800 border-r border-neutral-300 dark:border-neutral-700 p-4 space-y-4 overflow-y-auto shrink-0 print:hidden">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-bold uppercase tracking-wider opacity-70">
                 Navigation Pane
@@ -4562,7 +4573,7 @@ export function WordEditor() {
 
         {/* Center Paper Viewport */}
         <div
-          className={`flex-1 overflow-auto p-6 sm:p-10 flex ${
+          className={`flex-1 overflow-auto p-2.5 sm:p-6 lg:p-10 flex ${
             store.splitView ? "flex-col md:flex-row gap-6" : "justify-center"
           } relative`}
         >
@@ -4582,13 +4593,16 @@ export function WordEditor() {
               }
             }}
             style={{
-              transform: `scale(${store.zoom / 100})`,
+              transform: isMobileViewport && mobilePageReflow ? "none" : `scale(${store.zoom / 100})`,
               transformOrigin: "top center",
-              width: getPaperDimensions().width,
-              minHeight: getPaperDimensions().minHeight,
+              width: isMobileViewport && mobilePageReflow ? "100%" : getPaperDimensions().width,
+              maxWidth: isMobileViewport && mobilePageReflow ? "100%" : undefined,
+              minHeight: isMobileViewport && mobilePageReflow ? "70vh" : getPaperDimensions().minHeight,
               backgroundColor: store.pageColor,
             }}
-            className={`word-canvas-sheet bg-white text-slate-900 cursor-text select-text ${getMarginClass()} transition-transform duration-100 ease-out ${getPageBorderClass()} print:p-0 print:border-none print:shadow-none print:w-full my-4 relative`}
+            className={`word-canvas-sheet bg-white text-slate-900 cursor-text select-text ${
+              isMobileViewport && mobilePageReflow ? "p-5 rounded-lg" : getMarginClass()
+            } transition-transform duration-100 ease-out ${getPageBorderClass()} print:p-0 print:border-none print:shadow-none print:w-full my-2 sm:my-4 relative`}
           >
             {/* Watermark */}
             {store.watermarkText && (
@@ -4661,7 +4675,7 @@ export function WordEditor() {
 
         {/* Right Collapsible AI Copilot Drawer */}
         {store.activeSidePane === "ai" && (
-          <aside className="w-80 sm:w-96 bg-white dark:bg-neutral-800 border-l border-neutral-300 dark:border-neutral-700 flex flex-col shrink-0 print:hidden z-20 shadow-lg">
+          <aside className="fixed inset-0 z-50 md:static md:w-80 lg:w-96 md:z-20 bg-white dark:bg-neutral-800 border-l border-neutral-300 dark:border-neutral-700 flex flex-col shrink-0 print:hidden shadow-lg">
             <div className="p-3 border-b border-neutral-300 dark:border-neutral-700 flex items-center justify-between">
               <div className="flex items-center gap-1.5 font-bold text-sm text-[#185ABD] dark:text-blue-400">
                 <Sparkles className="w-4 h-4 text-amber-500" />
@@ -4766,7 +4780,7 @@ export function WordEditor() {
 
         {/* Right Collapsible Threaded Comments Panel */}
         {store.activeSidePane === "comments" && (
-          <aside className="w-80 bg-white dark:bg-neutral-800 border-l border-neutral-300 dark:border-neutral-700 flex flex-col shrink-0 print:hidden z-20 shadow-lg">
+          <aside className="fixed inset-0 z-50 md:static md:w-80 md:z-20 bg-white dark:bg-neutral-800 border-l border-neutral-300 dark:border-neutral-700 flex flex-col shrink-0 print:hidden shadow-lg">
             <div className="p-3 border-b border-neutral-300 dark:border-neutral-700 flex items-center justify-between">
               <h4 className="text-xs font-bold uppercase tracking-wider">
                 Comments ({store.comments.length})
@@ -5040,9 +5054,74 @@ export function WordEditor() {
       </div>
 
       {/* =========================================================================
+          6A. MOBILE TOUCH FORMATTING BAR (Visible on Phones & Small Tablets)
+          ========================================================================= */}
+      <div
+        onMouseDown={(e) => {
+          const el = e.target as HTMLElement;
+          if (el.tagName === "BUTTON" || el.closest("button")) {
+            e.preventDefault();
+          }
+        }}
+        className="md:hidden bg-[#140E11] border-t border-white/10 px-2 py-1.5 flex items-center gap-1.5 overflow-x-auto shrink-0 print:hidden z-20"
+      >
+        <button type="button" onClick={() => format("undo")} className="p-2 rounded-lg bg-white/5 active:bg-white/15 shrink-0" title="Undo">
+          <Undo2 className="w-4 h-4 text-white" />
+        </button>
+        <button type="button" onClick={() => format("redo")} className="p-2 rounded-lg bg-white/5 active:bg-white/15 shrink-0" title="Redo">
+          <Redo2 className="w-4 h-4 text-white" />
+        </button>
+        <span className="w-px h-5 bg-white/15 shrink-0" />
+        <button type="button" onClick={() => format("bold")} className="p-2 rounded-lg bg-white/5 active:bg-white/15 shrink-0" title="Bold">
+          <Bold className="w-4 h-4 text-white" />
+        </button>
+        <button type="button" onClick={() => format("italic")} className="p-2 rounded-lg bg-white/5 active:bg-white/15 shrink-0" title="Italic">
+          <Italic className="w-4 h-4 text-white" />
+        </button>
+        <button type="button" onClick={() => format("underline")} className="p-2 rounded-lg bg-white/5 active:bg-white/15 shrink-0" title="Underline">
+          <Underline className="w-4 h-4 text-white" />
+        </button>
+        <button type="button" onClick={() => format("insertUnorderedList")} className="p-2 rounded-lg bg-white/5 active:bg-white/15 shrink-0" title="Bullet List">
+          <List className="w-4 h-4 text-white" />
+        </button>
+        <button type="button" onClick={() => format("justifyCenter")} className="p-2 rounded-lg bg-white/5 active:bg-white/15 shrink-0" title="Center Align">
+          <AlignCenter className="w-4 h-4 text-white" />
+        </button>
+        <button type="button" onClick={() => insertQuickTable(3, 3)} className="p-2 rounded-lg bg-white/5 active:bg-white/15 shrink-0" title="Insert Table">
+          <TableIcon className="w-4 h-4 text-rose-400" />
+        </button>
+        <span className="w-px h-5 bg-white/15 shrink-0" />
+        <button
+          type="button"
+          onClick={() => setMobilePageReflow(!mobilePageReflow)}
+          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold shrink-0 border ${
+            mobilePageReflow ? "bg-red-600/20 border-red-500/40 text-rose-300" : "bg-white/5 border-white/15 text-white"
+          }`}
+        >
+          {mobilePageReflow ? "Mobile Fit" : "Page View"}
+        </button>
+        <button
+          type="button"
+          onClick={() => store.setActiveSidePane(store.activeSidePane === "ai" ? "none" : "ai")}
+          className="px-2.5 py-1.5 rounded-lg bg-white/5 text-[11px] font-bold text-amber-300 flex items-center gap-1 shrink-0"
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>AI</span>
+        </button>
+        <button
+          type="button"
+          onClick={handlePrintOrPdf}
+          className="px-2.5 py-1.5 rounded-lg bg-red-600 text-[11px] font-bold text-white flex items-center gap-1 shrink-0"
+        >
+          <Download className="w-3.5 h-3.5" />
+          <span>PDF</span>
+        </button>
+      </div>
+
+      {/* =========================================================================
           6. BOTTOM FLUENT STATUS BAR
           ========================================================================= */}
-      <footer className={`${getStatusBarBg()} flex items-center justify-between px-3 h-7 select-none text-[11px] shrink-0 print:hidden z-20`}>
+      <footer className={`${getStatusBarBg()} flex items-center justify-between px-3 min-h-[1.75rem] pb-[env(safe-area-inset-bottom)] select-none text-[11px] shrink-0 print:hidden z-20`}>
         {/* Left Metrics */}
         <div className="flex items-center gap-3">
           <button

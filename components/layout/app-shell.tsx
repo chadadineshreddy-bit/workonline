@@ -6,6 +6,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { SaasDashboardLayout } from "./saas-dashboard-layout";
 import { AmbientScrollExperience } from "@/components/ui/ambient-scroll-experience";
+import { MobileBottomNav } from "./mobile-bottom-nav";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -19,7 +20,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (isFullBleedEditor) {
     return (
-      <div className="w-full h-screen overflow-hidden flex flex-col bg-[#070405] text-slate-100 select-none">
+      <div className="w-full h-[100dvh] overflow-hidden flex flex-col bg-[#070405] text-slate-100">
         {children}
       </div>
     );
@@ -31,6 +32,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <>
         <AmbientScrollExperience />
         <SaasDashboardLayout>{children}</SaasDashboardLayout>
+        <MobileBottomNav />
       </>
     );
   }
@@ -56,9 +58,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {children}
         </main>
 
-        <footer className="text-center py-4 text-xs text-[#9E8E93] relative z-10">
+        <footer className="text-center py-4 pb-24 lg:pb-6 text-xs text-[#9E8E93] relative z-10">
           <p>© {new Date().getFullYear()} WorkOnline. 100% Client-Side Privacy Assured.</p>
         </footer>
+        <MobileBottomNav />
       </div>
     );
   }
@@ -79,17 +82,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         tabIndex={-1}
         className={`flex-1 w-full pt-20 sm:pt-24 relative z-10 ${
           isHomePage
-            ? "px-0"
-            : "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16"
+            ? "px-0 pb-24 lg:pb-8"
+            : "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 lg:pb-16"
         }`}
       >
         {children}
       </main>
 
       {/* Standalone Footer */}
-      <div className="relative z-10">
+      <div className="relative z-10 pb-16 lg:pb-0">
         <Footer />
       </div>
+
+      {/* Native Mobile Bottom Navigation Bar */}
+      <MobileBottomNav />
     </div>
   );
 }

@@ -1,0 +1,53 @@
+{
+  "packageId": "app.workonline.studio",
+  "host": "workonline.app",
+  "name": "WorkOnline",
+  "launcherName": "WorkOnline",
+  "display": "standalone",
+  "themeColor": "#070405",
+  "themeColorDark": "#070405",
+  "navigationColor": "#070405",
+  "navigationColorDark": "#070405",
+  "navigationDividerColor": "#1E161A",
+  "navigationDividerColorDark": "#1E161A",
+  "backgroundColor": "#070405",
+  "enableNotifications": false,
+  "startUrl": "/?source=twa",
+  "iconUrl": "https://workonline.app/brand/logo-512.png",
+  "maskableIconUrl": "https://workonline.app/brand/logo-512.png",
+  "monochromeIconUrl": "https://workonline.app/brand/logo-192.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android-release-keystore.jks",
+    "alias": "workonline"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Document Studio",
+      "shortName": "Word Editor",
+      "url": "https://workonline.app/documents/editor",
+      "chosenIconUrl": "https://workonline.app/brand/logo-192.png"
+    },
+    {
+      "name": "PDF Tools",
+      "shortName": "PDF Suite",
+      "url": "https://workonline.app/tools?category=pdf",
+      "chosenIconUrl": "https://workonline.app/brand/logo-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://workonline.app/",
+  "minSdkVersion": 21,
+  "orientation": "default",
+  "fingerprints": []
+}

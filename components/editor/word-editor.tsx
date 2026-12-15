@@ -231,6 +231,7 @@ export function WordEditor() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const savedSelectionRef = useRef<Range | null>(null);
+  const inputDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const saveSelection = () => {
     const sel = window.getSelection();
@@ -581,7 +582,10 @@ export function WordEditor() {
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed || !sel.toString().trim()) {
         setShowMiniToolbar(false);
+        if (store.selectedWordCount !== 0) store.setSelectedWordCount(0);
+        if (store.selectedCharCount !== 0) store.setSelectedCharCount(0);
       } else {
+        const selectedStr = sel.toString();
         const range = sel.getRangeAt(0);
         const rect = range.getBoundingClientRect();
         if (rect && rect.top > 0) {
@@ -591,8 +595,9 @@ export function WordEditor() {
           });
           setShowMiniToolbar(true);
         }
+        store.setSelectedCharCount(selectedStr.length);
+        store.setSelectedWordCount(selectedStr.trim() ? selectedStr.trim().split(/\s+/).length : 0);
       }
-      updateMetrics();
     };
 
     const handleOutsideClick = (e: MouseEvent) => {
@@ -737,19 +742,25 @@ export function WordEditor() {
       return;
     }
 
-    store.setSaveStatus("saving");
-    updateMetrics();
-
-    if (editorRef.current) {
-      localStorage.setItem("docuflow_document_draft", editorRef.current.innerHTML);
-      localStorage.setItem("docuflow_document_title", store.docTitle);
+    if (inputDebounceRef.current) {
+      clearTimeout(inputDebounceRef.current);
     }
 
-    setTimeout(() => {
-      store.setSaveStatus("saved");
-      const now = new Date();
-      store.setLastSavedTime(now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
-    }, 450);
+    inputDebounceRef.current = setTimeout(() => {
+      store.setSaveStatus("saving");
+      updateMetrics();
+
+      if (editorRef.current) {
+        localStorage.setItem("docuflow_document_draft", editorRef.current.innerHTML);
+        localStorage.setItem("docuflow_document_title", store.docTitle);
+      }
+
+      setTimeout(() => {
+        store.setSaveStatus("saved");
+        const now = new Date();
+        store.setLastSavedTime(now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+      }, 250);
+    }, 180);
   };
 
   // Manual Save with Version Snapshot

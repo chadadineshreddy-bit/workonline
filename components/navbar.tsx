@@ -124,7 +124,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-[#070405]/50 backdrop-blur-2xl border-b border-white/[0.08] shadow-[0_4px_30px_rgba(0,0,0,0.35)]">
+      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-[#070405]/95 lg:bg-[#070405]/75 lg:backdrop-blur-md border-b border-white/[0.08] shadow-[0_4px_20px_rgba(0,0,0,0.35)]">
         <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 h-16 flex items-center justify-between gap-3 xl:gap-6">
           {/* Brand Logo with Official WorkOnline 3D Emblem */}
           <Link href="/" className="flex items-center gap-2.5 group shrink-0">
@@ -239,7 +239,7 @@ export function Navbar() {
 
         {/* Mobile Drawer */}
         {isOpen && (
-          <div className="lg:hidden border-t border-white/10 bg-[#100C0E]/98 backdrop-blur-3xl px-4 sm:px-6 py-5 space-y-3.5 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="lg:hidden border-t border-white/10 bg-[#100C0E] px-4 sm:px-6 py-5 space-y-3.5 shadow-2xl">
             <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/35 to-transparent pointer-events-none" />
 
             {user ? (

@@ -19,7 +19,7 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile quick navigation"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0A0608]/95 backdrop-blur-2xl border-t border-white/10 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(0,0,0,0.45)] print:hidden"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0A0608]/98 border-t border-white/10 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_rgba(0,0,0,0.45)] print:hidden"
     >
       <div className="grid grid-cols-5 h-16 max-w-md mx-auto px-1">
         {tabs.map((tab) => {

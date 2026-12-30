@@ -15,14 +15,20 @@ import {
   Zap,
   ChevronRight,
   Compass,
+  Download,
 } from "lucide-react";
 import { ALL_TOOLS } from "@/lib/tools-data";
 import { ToolIcon } from "@/components/ui/tool-icon";
+import { useMobileApp } from "@/components/pwa/mobile-app-provider";
+
+const DIRECT_APK_DOWNLOAD_URL =
+  "https://github.com/chadadineshreddy-bit/workonline/releases/latest/download/WorkOnline-Offline.apk";
 
 export function HeroSection() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isFocused, setIsFocused] = useState(false);
   const router = useRouter();
+  const { isNativeAndroid } = useMobileApp();
 
   // Filter tools based on query
   const filteredTools = useMemo(() => {
@@ -97,6 +103,17 @@ export function HeroSection() {
                 <Sparkles className="w-4 h-4 text-[#FB7185]" />
                 <span>Open Free Workspace</span>
               </Link>
+
+              {!isNativeAndroid && (
+                <a
+                  href={DIRECT_APK_DOWNLOAD_URL}
+                  download="WorkOnline-Offline.apk"
+                  className="px-6 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 hover:border-red-500/40 text-xs sm:text-sm font-bold text-white flex items-center gap-2 shadow-lg hover:scale-105 transition-all"
+                >
+                  <Download className="w-4 h-4 text-[#FB7185]" />
+                  <span>Download Offline App (.APK)</span>
+                </a>
+              )}
             </div>
 
             {/* Quick Search Capsule */}

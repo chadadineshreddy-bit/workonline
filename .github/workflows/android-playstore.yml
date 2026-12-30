@@ -23,6 +23,13 @@ on:
         required: false
         default: ""
 
+permissions:
+  contents: write
+
+concurrency:
+  group: android-playstore-build
+  cancel-in-progress: true
+
 jobs:
   build-android:
     runs-on: ubuntu-latest
@@ -105,3 +112,19 @@ jobs:
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Prepare Release APK & AAB Filenames
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk WorkOnline-Offline.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab WorkOnline-PlayStore.aab
+
+      - name: Publish Direct Download Release (WorkOnline-Offline.apk)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: WorkOnline Offline Android App
+          body: Direct offline Android APK download (`WorkOnline-Offline.apk`) and Play Store App Bundle (`WorkOnline-PlayStore.aab`) built from `${{ github.sha }}`.
+          make_latest: true
+          files: |
+            WorkOnline-Offline.apk
+            WorkOnline-PlayStore.aab

@@ -23,12 +23,17 @@ import {
   LayoutDashboard,
   Search,
   Command,
+  Download,
   LucideIcon
 } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { ALL_TOOLS } from "@/lib/tools-data";
 import { ToolIcon } from "@/components/ui/tool-icon";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useMobileApp } from "@/components/pwa/mobile-app-provider";
+
+const DIRECT_APK_DOWNLOAD_URL =
+  "https://github.com/chadadineshreddy-bit/workonline/releases/latest/download/WorkOnline-Offline.apk";
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -41,6 +46,7 @@ export function Navbar() {
   const router = useRouter();
 
   const { user, profile, signOut } = useAuth();
+  const { isNativeAndroid } = useMobileApp();
 
   // Keyboard shortcut for Search Palette (Cmd+K / Ctrl+K)
   useEffect(() => {
@@ -188,6 +194,17 @@ export function Navbar() {
 
           {/* Free Access Action & Theme Toggle */}
           <div className="hidden sm:flex items-center space-x-2 shrink-0">
+            {!isNativeAndroid && (
+              <a
+                href={DIRECT_APK_DOWNLOAD_URL}
+                download="WorkOnline-Offline.apk"
+                className="px-2.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-semibold text-[#E2D4D6] hover:text-white inline-flex items-center gap-1.5 transition-all"
+                title="Download WorkOnline Offline Android App (.apk)"
+              >
+                <Download className="w-3.5 h-3.5 text-[#FB7185]" />
+                <span className="hidden xl:inline whitespace-nowrap">Download App</span>
+              </a>
+            )}
             <ThemeToggle />
             <Link
               href="/workspace"
@@ -201,6 +218,18 @@ export function Navbar() {
 
           {/* Mobile hamburger menu toggle & Theme Toggle */}
           <div className="flex lg:hidden items-center space-x-1.5">
+            {!isNativeAndroid && (
+              <a
+                href={DIRECT_APK_DOWNLOAD_URL}
+                download="WorkOnline-Offline.apk"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-red-500/15 border border-red-500/30 text-[11px] font-bold text-[#FB7185] hover:text-white"
+                aria-label="Download offline Android APK"
+                title="Download Offline Android App (.apk)"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>APK</span>
+              </a>
+            )}
             <ThemeToggle />
             <button
               type="button"
@@ -302,6 +331,17 @@ export function Navbar() {
             </div>
 
             <div className="pt-3 border-t border-white/10 space-y-2">
+              {!isNativeAndroid && (
+                <a
+                  href={DIRECT_APK_DOWNLOAD_URL}
+                  download="WorkOnline-Offline.apk"
+                  onClick={() => setIsOpen(false)}
+                  className="w-full text-center py-2.5 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-semibold text-white flex items-center justify-center gap-2"
+                >
+                  <Download className="w-4 h-4 text-[#FB7185]" />
+                  <span>Download Offline App (.APK)</span>
+                </a>
+              )}
               <Link
                 href="/workspace"
                 onClick={() => setIsOpen(false)}

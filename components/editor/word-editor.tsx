@@ -130,11 +130,9 @@ import { AutoCorrectOptionsModal } from "./autocorrect-options-modal";
 import { CrashRecoveryPane } from "./crash-recovery-pane";
 import { processTypingReplacement, applySmartQuotes, linkifyUrlsAndEmails } from "./autocorrect-engine";
 import { processFieldCodesInHtml, evaluateFieldExpression } from "./field-codes-engine";
-import { useMobileApp } from "@/components/pwa/mobile-app-provider";
 
 export function WordEditor() {
   const store = useWordStore();
-  const { openInstallModal } = useMobileApp();
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [mobilePageReflow, setMobilePageReflow] = useState(true);
   const [showMobileRibbon, setShowMobileRibbon] = useState(false);
@@ -4327,20 +4325,6 @@ export function WordEditor() {
                   </button>
                 </div>
                 <span className="text-[9px] opacity-60 font-medium">Help</span>
-              </div>
-
-              {/* Mobile Group */}
-              <div className="flex flex-col justify-between items-center px-2 border-r border-current/20">
-                <button
-                  type="button"
-                  onClick={openInstallModal}
-                  className="flex flex-col items-center justify-center p-1.5 hover:bg-black/5 dark:hover:bg-white/10 rounded w-18"
-                  title="Install WorkOnline Mobile App (Android / iOS / Play Store)"
-                >
-                  <Globe className="w-5 h-5 text-cyan-500" />
-                  <span className="text-[10px] mt-0.5 font-medium text-center leading-tight">Get Word App</span>
-                </button>
-                <span className="text-[9px] opacity-60 font-medium">Mobile</span>
               </div>
 
               <div className="flex flex-col justify-center text-xs opacity-75 pl-2">

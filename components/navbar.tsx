@@ -23,14 +23,12 @@ import {
   LayoutDashboard,
   Search,
   Command,
-  Smartphone,
   LucideIcon
 } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { ALL_TOOLS } from "@/lib/tools-data";
 import { ToolIcon } from "@/components/ui/tool-icon";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { useMobileApp } from "@/components/pwa/mobile-app-provider";
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -43,7 +41,6 @@ export function Navbar() {
   const router = useRouter();
 
   const { user, profile, signOut } = useAuth();
-  const { isInstalled, isNativeAndroid, triggerInstall, openInstallModal } = useMobileApp();
 
   // Keyboard shortcut for Search Palette (Cmd+K / Ctrl+K)
   useEffect(() => {
@@ -191,17 +188,6 @@ export function Navbar() {
 
           {/* Free Access Action & Theme Toggle */}
           <div className="hidden sm:flex items-center space-x-2 shrink-0">
-            {!isInstalled && !isNativeAndroid && (
-              <button
-                type="button"
-                onClick={openInstallModal}
-                className="px-2.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-semibold text-[#E2D4D6] hover:text-white inline-flex items-center gap-1.5 transition-all"
-                title="Install WorkOnline Mobile / Desktop App"
-              >
-                <Smartphone className="w-3.5 h-3.5 text-[#FB7185]" />
-                <span className="hidden xl:inline whitespace-nowrap">Get App</span>
-              </button>
-            )}
             <ThemeToggle />
             <Link
               href="/workspace"
@@ -215,17 +201,6 @@ export function Navbar() {
 
           {/* Mobile hamburger menu toggle & Theme Toggle */}
           <div className="flex lg:hidden items-center space-x-1.5">
-            {!isInstalled && !isNativeAndroid && (
-              <button
-                type="button"
-                onClick={openInstallModal}
-                className="p-2 rounded-xl text-[#FB7185] hover:text-white hover:bg-white/5 focus:outline-none"
-                aria-label="Get mobile app"
-                title="Get Mobile App"
-              >
-                <Smartphone className="w-4 h-4" />
-              </button>
-            )}
             <ThemeToggle />
             <button
               type="button"
@@ -327,19 +302,6 @@ export function Navbar() {
             </div>
 
             <div className="pt-3 border-t border-white/10 space-y-2">
-              {!isInstalled && !isNativeAndroid && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsOpen(false);
-                    triggerInstall();
-                  }}
-                  className="w-full text-center py-2.5 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-semibold text-white flex items-center justify-center gap-2"
-                >
-                  <Smartphone className="w-4 h-4 text-[#FB7185]" />
-                  <span>Install Mobile App (Android / iOS)</span>
-                </button>
-              )}
               <Link
                 href="/workspace"
                 onClick={() => setIsOpen(false)}

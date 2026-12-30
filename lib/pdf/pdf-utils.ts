@@ -112,65 +112,179 @@ export function validateImageFile(
 export function getSafeFileName(
   originalName: string,
   suffix: string,
-  extension: string = ".pdf"
+  extension?: string
 ): string {
   const base = originalName.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "_");
+  if (!extension) {
+    if (suffix.startsWith(".")) return `${base}${suffix}`;
+    if (suffix.startsWith("-")) return suffix.includes(".") ? `${base}${suffix}` : `${base}${suffix}.pdf`;
+    return `${base}-${suffix}.pdf`;
+  }
   const ext = extension.startsWith(".") ? extension : `.${extension}`;
   return `${base}-${suffix}${ext}`;
 }
 
+function inferMimeType(filename: string, blobType?: string): string {
+  if (blobType && blobType !== "application/octet-stream") return blobType;
+  const ext = filename.split(".").pop()?.toLowerCase() || "";
+  switch (ext) {
+    case "pdf":
+      return "application/pdf";
+    case "docx":
+      return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    case "pptx":
+      return "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+    case "xlsx":
+      return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    case "jpg":
+    case "jpeg":
+      return "image/jpeg";
+    case "png":
+      return "image/png";
+    case "webp":
+      return "image/webp";
+    case "svg":
+      return "image/svg+xml";
+    case "zip":
+      return "application/zip";
+    case "csv":
+      return "text/csv";
+    case "html":
+    case "htm":
+      return "text/html";
+    case "txt":
+    case "md":
+      return "text/plain";
+    default:
+      return "application/octet-stream";
+  }
+}
+
+export async function readBlobFromUrl(url: string): Promise<Blob> {
+  try {
+    const res = await fetch(url);
+    if (res.ok || url.startsWith("blob:") || url.startsWith("data:")) {
+      return await res.blob();
+    }
+  } catch {
+    // Fallback to XHR for Android WebView blob:// / data: URLs
+  }
+
+  return new Promise<Blob>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("GET", url, true);
+    xhr.responseType = "blob";
+    xhr.onload = () => {
+      if (xhr.response) resolve(xhr.response as Blob);
+      else reject(new Error("Empty blob response"));
+    };
+    xhr.onerror = () => reject(new Error("Failed to read local blob URL"));
+    xhr.send();
+  });
+}
+
+export async function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = typeof reader.result === "string" ? reader.result : "";
+      const commaIndex = result.indexOf(",");
+      resolve(commaIndex >= 0 ? result.slice(commaIndex + 1) : result);
+    };
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
 /**
- * Triggers a browser download for a Blob object and revokes the URL after downloading.
- * Automatically uses native Android Filesystem + Share sheet when running inside Capacitor.
+ * Triggers a download for a Blob object.
+ * On native Android (Capacitor), saves directly into Phone Storage (`Downloads/WorkOnline/<filename>`)
+ * using MediaStore (PhoneStoragePlugin) with Documents fallback, and fires an in-app toast notification.
  */
 export function triggerBlobDownload(blob: Blob, filename: string): void {
-  if (typeof window !== "undefined") {
-    void (async () => {
-      try {
-        const { Capacitor } = await import("@capacitor/core");
-        if (Capacitor.isNativePlatform()) {
-          const { Filesystem, Directory } = await import("@capacitor/filesystem");
-          const { Share } = await import("@capacitor/share");
+  if (typeof window === "undefined") return;
 
-          const base64Data = await new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-              const result = typeof reader.result === "string" ? reader.result : "";
-              const commaIndex = result.indexOf(",");
-              resolve(commaIndex >= 0 ? result.slice(commaIndex + 1) : result);
-            };
-            reader.onerror = () => reject(reader.error);
-            reader.readAsDataURL(blob);
-          });
+  void (async () => {
+    const safeFilename = filename.replace(/[\\/:*?"<>|]/g, "_");
+    const mimeType = inferMimeType(safeFilename, blob.type);
 
-          const savedFile = await Filesystem.writeFile({
-            path: filename,
+    try {
+      const { Capacitor, registerPlugin } = await import("@capacitor/core");
+      if (Capacitor.isNativePlatform()) {
+        const base64Data = await blobToBase64(blob);
+
+        // 1. Primary: Native MediaStore Downloads/WorkOnline/<filename>
+        try {
+          const PhoneStorage = registerPlugin<{
+            saveToDownloads(opts: {
+              filename: string;
+              mimeType: string;
+              data: string;
+            }): Promise<{ uri: string; savedPath: string }>;
+          }>("PhoneStorage");
+
+          const saved = await PhoneStorage.saveToDownloads({
+            filename: safeFilename,
+            mimeType,
             data: base64Data,
-            directory: Directory.Cache,
-            recursive: true,
           });
 
-          await Share.share({
-            title: filename,
-            url: savedFile.uri,
-            dialogTitle: `Save or Share ${filename}`,
-          });
+          window.dispatchEvent(
+            new CustomEvent("workonline:file-saved", {
+              detail: {
+                filename: safeFilename,
+                savedPath: saved.savedPath || `Downloads/WorkOnline/${safeFilename}`,
+                uri: saved.uri,
+                blob,
+              },
+            })
+          );
           return;
+        } catch {
+          // Fallback to Capacitor Filesystem Directory.Documents
         }
-      } catch {
-        // Fall back to standard browser anchor download
-      }
 
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-    })();
-  }
+        const { Filesystem, Directory } = await import("@capacitor/filesystem");
+        const savedDoc = await Filesystem.writeFile({
+          path: `WorkOnline/${safeFilename}`,
+          data: base64Data,
+          directory: Directory.Documents,
+          recursive: true,
+        });
+
+        window.dispatchEvent(
+          new CustomEvent("workonline:file-saved", {
+            detail: {
+              filename: safeFilename,
+              savedPath: `Documents/WorkOnline/${safeFilename}`,
+              uri: savedDoc.uri,
+              blob,
+            },
+          })
+        );
+        return;
+      }
+    } catch {
+      // Fall back to standard browser anchor download
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = safeFilename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2500);
+  })();
+}
+
+/**
+ * Downloads a local blob:// or data: URL via triggerBlobDownload so Capacitor WebView handles it natively.
+ */
+export async function triggerUrlDownload(url: string, filename: string): Promise<void> {
+  const blob = await readBlobFromUrl(url);
+  triggerBlobDownload(blob, filename);
 }
 
 /**

@@ -17,7 +17,7 @@ import { formatBytes } from "@/lib/utils";
 import { PDFDocument } from "pdf-lib";
 import JSZip from "jszip";
 import { getPdfjs } from "@/lib/pdf/pdfjs-init";
-import { validatePdfFile, getSafeFileName, parsePageRanges } from "@/lib/pdf/pdf-utils";
+import { validatePdfFile, getSafeFileName, parsePageRanges, triggerUrlDownload } from "@/lib/pdf/pdf-utils";
 import { PdfDropzone } from "@/components/pdf/pdf-dropzone";
 import { PdfPageThumbnail } from "@/components/pdf/pdf-page-thumbnail";
 import { PdfResultCard } from "@/components/pdf/pdf-result-card";
@@ -445,14 +445,19 @@ export function SplitPdfTool() {
             <span className="text-sm font-semibold text-white truncate max-w-xs sm:max-w-md">
               {file?.name.replace(/\.[^/.]+$/, "")}-split-pages.zip
             </span>
-            <a
-              href={zipUrl}
-              download={`${file?.name.replace(/\.[^/.]+$/, "")}-split-pages.zip`}
+            <button
+              type="button"
+              onClick={() =>
+                triggerUrlDownload(
+                  zipUrl,
+                  `${file?.name.replace(/\.[^/.]+$/, "") || "document"}-split-pages.zip`
+                )
+              }
               className="liquid-btn-glass-crimson px-6 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-lg"
             >
               <Download className="w-4 h-4" />
               <span>Download ZIP Archive</span>
-            </a>
+            </button>
           </div>
 
           <button

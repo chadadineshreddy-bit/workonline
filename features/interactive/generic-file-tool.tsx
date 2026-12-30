@@ -15,6 +15,7 @@ import {
   FileText
 } from "lucide-react";
 import { formatBytes } from "@/lib/utils";
+import { triggerUrlDownload } from "@/lib/pdf/pdf-utils";
 
 interface GenericFileToolProps {
   tool: ToolItem;
@@ -312,14 +313,19 @@ export function GenericFileTool({ tool }: GenericFileToolProps) {
               </span>
             </div>
 
-            <a
-              href={downloadUrl}
-              download={file.name.replace(/\.[^/.]+$/, "") + targetExtension}
+            <button
+              type="button"
+              onClick={() =>
+                triggerUrlDownload(
+                  downloadUrl,
+                  file.name.replace(/\.[^/.]+$/, "") + targetExtension
+                )
+              }
               className="liquid-btn-glass-crimson px-6 py-3 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-lg shrink-0"
             >
               <Download className="w-4 h-4" />
               <span>Download File</span>
-            </a>
+            </button>
           </div>
 
           <div className="pt-2 flex justify-between items-center text-xs">

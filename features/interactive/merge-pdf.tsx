@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { formatBytes } from "@/lib/utils";
 import { PDFDocument } from "pdf-lib";
+import { triggerUrlDownload } from "@/lib/pdf/pdf-utils";
 
 interface PdfItem {
   id: string;
@@ -279,14 +280,14 @@ export function MergePdfTool() {
           </div>
 
           <div className="flex items-center gap-2">
-            <a
-              href={mergedPdfUrl}
-              download="workonline-merged-document.pdf"
+            <button
+              type="button"
+              onClick={() => triggerUrlDownload(mergedPdfUrl, "workonline-merged-document.pdf")}
               className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-sm transition-colors"
             >
               <Download className="w-4 h-4" />
               <span>Download Merged PDF</span>
-            </a>
+            </button>
           </div>
         </div>
       )}

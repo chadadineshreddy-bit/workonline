@@ -15,7 +15,7 @@ import {
 import { formatBytes } from "@/lib/utils";
 import JSZip from "jszip";
 import { getPdfjs } from "@/lib/pdf/pdfjs-init";
-import { validatePdfFile, getSafeFileName, triggerBlobDownload } from "@/lib/pdf/pdf-utils";
+import { validatePdfFile, getSafeFileName, triggerBlobDownload, triggerUrlDownload } from "@/lib/pdf/pdf-utils";
 import { PdfDropzone } from "@/components/pdf/pdf-dropzone";
 import { PdfPageThumbnail } from "@/components/pdf/pdf-page-thumbnail";
 
@@ -290,14 +290,16 @@ export function PdfToJpgTool() {
               </div>
 
               {zipUrl && (
-                <a
-                  href={zipUrl}
-                  download={`${file.name.replace(/\.[^/.]+$/, "")}-images.zip`}
+                <button
+                  type="button"
+                  onClick={() =>
+                    triggerUrlDownload(zipUrl, `${file.name.replace(/\.[^/.]+$/, "")}-images.zip`)
+                  }
                   className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-all shadow-emerald-600/20 shrink-0"
                 >
                   <Archive className="w-4 h-4" />
                   <span>Download All as ZIP</span>
-                </a>
+                </button>
               )}
             </div>
           )}

@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { formatBytes } from "@/lib/utils";
 import { getPdfjs } from "@/lib/pdf/pdfjs-init";
-import { validatePdfFile } from "@/lib/pdf/pdf-utils";
+import { validatePdfFile, triggerBlobDownload } from "@/lib/pdf/pdf-utils";
 import { PdfDropzone } from "@/components/pdf/pdf-dropzone";
 
 export function PdfPreviewTool() {
@@ -132,12 +132,7 @@ export function PdfPreviewTool() {
 
   const handleDownloadOriginal = () => {
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = file.name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    triggerBlobDownload(file, file.name);
   };
 
   const resetAll = () => {

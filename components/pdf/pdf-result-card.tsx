@@ -3,7 +3,7 @@
 import React from "react";
 import { Download, CheckCircle2, RotateCcw, FileText } from "lucide-react";
 import { formatBytes } from "@/lib/utils";
-import { triggerBlobDownload } from "@/lib/pdf/pdf-utils";
+import { triggerUrlDownload } from "@/lib/pdf/pdf-utils";
 
 interface PdfResultCardProps {
   title?: string;
@@ -79,27 +79,16 @@ export function PdfResultCard({
           </div>
         </div>
 
-        <a
-          href={downloadUrl}
-          download={fileName}
-          onClick={async (e) => {
-            try {
-              const { Capacitor } = await import("@capacitor/core");
-              if (Capacitor.isNativePlatform()) {
-                e.preventDefault();
-                const res = await fetch(downloadUrl);
-                const blob = await res.blob();
-                triggerBlobDownload(blob, fileName);
-              }
-            } catch {
-              // Allow default browser download
-            }
+        <button
+          type="button"
+          onClick={async () => {
+            await triggerUrlDownload(downloadUrl, fileName);
           }}
           className="liquid-btn-glass-crimson px-6 py-3 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-lg shrink-0"
         >
           <Download className="w-4 h-4" />
           <span>{actionLabel}</span>
-        </a>
+        </button>
       </div>
 
       <div className="flex items-center justify-between pt-1 text-xs">

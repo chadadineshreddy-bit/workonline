@@ -19,7 +19,7 @@ import {
   CheckCircle2
 } from "lucide-react";
 import QRCode from "qrcode";
-import { triggerBlobDownload } from "@/lib/pdf/pdf-utils";
+import { triggerBlobDownload, triggerUrlDownload } from "@/lib/pdf/pdf-utils";
 
 type QrType = "url" | "text" | "email" | "phone" | "wifi";
 
@@ -118,12 +118,7 @@ export function QrGeneratorSuite() {
 
   const handleDownloadPng = () => {
     if (!qrDataUrl) return;
-    const a = document.createElement("a");
-    a.href = qrDataUrl;
-    a.download = `workonline-qrcode-${qrType}.png`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    void triggerUrlDownload(qrDataUrl, `workonline-qrcode-${qrType}.png`);
   };
 
   const handleDownloadSvg = () => {

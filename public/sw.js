@@ -1,4 +1,4 @@
-const CACHE_NAME = "workonline-shell-v2";
+const CACHE_NAME = "workonline-shell-v3";
 const STATIC_ASSETS = [
   "/",
   "/offline.html",
